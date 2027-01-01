@@ -85,7 +85,7 @@ export async function drawCard(s, format = "story") {
   // Where it came from.
   c.fillStyle = "rgba(245,245,245,.55)"; c.font = `500 ${tall ? 30 : 24}px ${SANS}`;
   c.fillText(location.host.replace(/^www\./, ""), P, H - (tall ? 90 : 64));
-  c.textAlign = "right"; c.fillText("GH Stats", W - P, H - (tall ? 90 : 64)); c.textAlign = "left";
+  c.textAlign = "right"; c.fillText("My GH Stats", W - P, H - (tall ? 90 : 64)); c.textAlign = "left";
   return cv;
 }
 

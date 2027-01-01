@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="https://myghstats.vercel.app"><img src="public/og.png" alt="GH Stats: who follows you back, who unfollowed you, and your Wrapped" width="720"></a>
+  <a href="https://myghstats.vercel.app"><img src="public/icon-512.png" alt="My GH Stats icon" width="128" height="128"></a>
 </p>
 
-<h1 align="center">GH Stats</h1>
+<h1 align="center">My GH Stats</h1>
 
 <p align="center">
   <strong>Find out who unfollowed you on GitHub, and get a Wrapped for your year.</strong><br>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://myghstats.vercel.app"><strong>Open GH Stats</strong></a> ·
+  <a href="https://myghstats.vercel.app"><strong>Open My GH Stats</strong></a> ·
   <a href="https://myghstats.vercel.app/demo"><strong>Try the demo</strong></a> ·
   <a href="https://myghstats.vercel.app/wrapped?demo=1">See a demo Wrapped</a>
 </p>
@@ -24,7 +24,7 @@
 
 ---
 
-GitHub tells you when someone follows you, but never when they leave. GH Stats does: take a snapshot of your followers
+GitHub tells you when someone follows you, but never when they leave. My GH Stats does: take a snapshot of your followers
 whenever you like, and each one is compared with the last, so you see exactly who came and who went.
 
 ## Features
@@ -41,14 +41,14 @@ whenever you like, and each one is compared with the last, so you see exactly wh
 
 ## Snapshots only when you ask
 
-GH Stats reads your follower lists only when you press **Take a snapshot**. Nothing runs in the background, and signing
+My GH Stats reads your follower lists only when you press **Take a snapshot**. Nothing runs in the background, and signing
 in doesn't read your lists either. GitHub keeps no record of unfollows, so changes before your first snapshot can't be
 shown: take one now, and another whenever you're curious.
 
 ## Your data stays yours
 
 - Only your own account is stored. Usernames you look up, your insights and your Wrapped are never saved.
-- Your GitHub token is encrypted, and GH Stats asks for no access to your repositories or email.
+- Your GitHub token is encrypted, and My GH Stats asks for no access to your repositories or email.
 - No ads, no analytics, no tracking scripts, and every page carries a content security policy that only lets it talk to
   this site and GitHub.
 - **Delete my data** on the dashboard erases everything and revokes access in one click.
@@ -58,7 +58,7 @@ Read the [Privacy Policy](https://myghstats.vercel.app/privacy) for exactly what
 ## Plays by GitHub's rules
 
 GitHub [bans automated and bulk following](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies),
-so GH Stats never follows or unfollows anyone on its own. You pick each account and confirm. Changes go out one at a
+so My GH Stats never follows or unfollows anyone on its own. You pick each account and confirm. Changes go out one at a
 time, following is only offered for people who already follow you, and every account has hourly and daily caps.
 
 ## Prefer the terminal?
@@ -104,7 +104,7 @@ with the [self-hosting guide](docs/self-hosting.md).
 
 ## Support
 
-If GH Stats saved you some scrolling, you can [sponsor me on GitHub](https://github.com/sponsors/nandhu-44)
+If My GH Stats saved you some scrolling, you can [sponsor me on GitHub](https://github.com/sponsors/nandhu-44)
 or [buy me a chai](https://buymeachai.in/nandhu).
 
 ## License

@@ -1,7 +1,7 @@
 {
   "name": "gh-stats",
   "private": true,
-  "description": "GH Stats: your GitHub followers, who doesn't follow back, who unfollowed you, and a Wrapped for every year.",
+  "description": "My GH Stats: your GitHub followers, who doesn't follow back, who unfollowed you, and a Wrapped for every year.",
   "license": "MIT",
   "type": "module",
   "scripts": {

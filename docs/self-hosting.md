@@ -1,6 +1,6 @@
-# Running your own copy of GH Stats
+# Running your own copy of My GH Stats
 
-This guide covers deploying GH Stats yourself, how it's put together, and how to work on the code.
+This guide covers deploying My GH Stats yourself, how it's put together, and how to work on the code.
 If you only want to use it, go to [myghstats.vercel.app](https://myghstats.vercel.app).
 
 - [Modes](#modes)
@@ -103,7 +103,7 @@ taken when the person presses **Take a snapshot**, is compared with the last one
 
 ## Snapshots
 
-GH Stats only reads someone's follower lists when they press **Take a snapshot** (`POST /api/sync`). There's no
+My GH Stats only reads someone's follower lists when they press **Take a snapshot** (`POST /api/sync`). There's no
 scheduled job, and signing in doesn't take a snapshot either. The first snapshot is a baseline; each later one records
 the follows and unfollows since the one before. Unfollows between two snapshots are found; someone who follows and
 unfollows between them isn't.
@@ -118,7 +118,7 @@ unfollows found by their snapshots that year are added. Nothing is stored.
 
 ### Functions
 
-Vercel's Hobby plan allows 12 functions per deployment. GH Stats uses 9: the four sign-in routes share
+Vercel's Hobby plan allows 12 functions per deployment. My GH Stats uses 9: the four sign-in routes share
 `api/auth/[action].mjs` (their handlers are in `lib/auth/`).
 
 ## Limits

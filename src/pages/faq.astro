@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import { FAQ } from "../lib/faq.js";
 const about = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a.replace(/<[^>]+>/g, "") } })) };
 ---
-<Base markdown title="Questions and answers" description="Short answers about GH Stats: unfollowers, snapshots, privacy, GitHub's rules and Wrapped.">
+<Base markdown title="Questions and answers" description="Short answers about My GH Stats: unfollowers, snapshots, privacy, GitHub's rules and Wrapped.">
   <script is:inline type="application/ld+json" set:html={JSON.stringify(about)} />
   <article class="page narrow">
     <h1>Questions and answers</h1>

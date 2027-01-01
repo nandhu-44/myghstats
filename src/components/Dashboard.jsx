@@ -41,7 +41,7 @@ function Inner({ demo }) {
       const p = new URLSearchParams(location.search);
       if (d.user.needsReauth) setNotice({ warn: true, title: "Your GitHub sign-in has expired.", text: d.user.lastError || "Sign in again to take new snapshots. Your history is safe.", action: <Btn kind="primary" href={SIGNIN}>Sign in again</Btn> });
       else if (p.get("install") === "needed") setNotice(installNotice(d.installUrl));
-      else if (p.get("setup_action") === "install" || p.get("installed")) setNotice({ good: true, title: "The GH Stats app is installed.", text: "Unfollow and follow back are ready." });
+      else if (p.get("setup_action") === "install" || p.get("installed")) setNotice({ good: true, title: "The My GH Stats app is installed.", text: "Unfollow and follow back are ready." });
       if (p.toString()) history.replaceState(null, "", location.pathname);
     });
   }, [demo, load]);
@@ -75,7 +75,7 @@ function Inner({ demo }) {
       <Flex gap="3" wrap="wrap" justify="center"><Btn kind="primary" size="3" href={SIGNIN}>Continue with GitHub</Btn><Btn size="3" href="/demo">Try the demo</Btn></Flex>
     </section>
   );
-  if (state === "unavailable") return <Notice warn title="Sign-in isn't set up on this copy of GH Stats.">You can still <a href="/">take a quick look</a> at any account, or open the <a href="/demo">demo</a>.</Notice>;
+  if (state === "unavailable") return <Notice warn title="Sign-in isn't set up on this copy of My GH Stats.">You can still <a href="/">take a quick look</a> at any account, or open the <a href="/demo">demo</a>.</Notice>;
   if (state === "error") return <Notice warn title={status} action={<Btn onClick={() => location.reload()}>Try again</Btn>} />;
 
   const u = data.user;
@@ -104,9 +104,9 @@ function Inner({ demo }) {
 
 function installNotice(url) {
   return {
-    warn: true, title: "Install the GH Stats app to turn on unfollow and follow back.",
-    text: "GitHub only lets GH Stats change who you follow once its app is installed on your account. It asks for no access to your repositories.",
-    action: url ? <Btn kind="primary" href={url}>Install on GitHub</Btn> : "On GitHub, open the GH Stats app page, choose Install, pick your account, then come back here.",
+    warn: true, title: "Install the My GH Stats app to turn on unfollow and follow back.",
+    text: "GitHub only lets My GH Stats change who you follow once its app is installed on your account. It asks for no access to your repositories.",
+    action: url ? <Btn kind="primary" href={url}>Install on GitHub</Btn> : "On GitHub, open the My GH Stats app page, choose Install, pick your account, then come back here.",
   };
 }
 
@@ -125,7 +125,7 @@ function FirstSnapshot({ onTake, busy }) {
     <section className="panel first-snap">
       <Camera size={30} aria-hidden="true" />
       <h2>Take your first snapshot</h2>
-      <p>GH Stats saves your followers and following only when you ask. Take one now, and another whenever you're curious: each one is compared with the last, so you'll see who followed and who left in between.</p>
+      <p>My GH Stats saves your followers and following only when you ask. Take one now, and another whenever you're curious: each one is compared with the last, so you'll see who followed and who left in between.</p>
       <Btn kind="primary" size="3" onClick={onTake} disabled={busy}>{busy ? <Spinner /> : <Camera size={17} aria-hidden="true" />}{busy ? "Taking snapshot" : "Take my first snapshot"}</Btn>
       <p className="muted small">It reads your public follower lists from GitHub. Nothing runs in the background, ever.</p>
     </section>
@@ -239,7 +239,7 @@ function Lists({ view, tab, setTab, data, setData, demo, setNotice }) {
       else if (r.status === 409 || r.status === 404) update({ errors: [...st.errors, `@${a.login}: ${r.body.error || "skipped"}`] });
       else {
         if (r.body.needsInstall) setNotice(installNotice(r.body.installUrl || data.installUrl));
-        else if (r.body.needsPermission) setNotice({ warn: true, title: r.body.error, text: "GitHub only adds it when you approve GH Stats again. Your data stays.", action: <Btn kind="primary" onClick={reauthorize}>Re-authorize with GitHub</Btn> });
+        else if (r.body.needsPermission) setNotice({ warn: true, title: r.body.error, text: "GitHub only adds it when you approve My GH Stats again. Your data stays.", action: <Btn kind="primary" onClick={reauthorize}>Re-authorize with GitHub</Btn> });
         else if (r.status === 401) setNotice({ warn: true, title: r.body.error || "Your GitHub sign-in expired.", action: <Btn kind="primary" href={SIGNIN}>Sign in again</Btn> });
         update({ now: r.body.error || "GitHub refused the change.", errors: [...st.errors, `@${a.login}: ${r.body.error || "failed"}`] });
         break;
@@ -308,10 +308,10 @@ function Lists({ view, tab, setTab, data, setData, demo, setNotice }) {
         <AlertDialog.Content maxWidth="460px">
           <AlertDialog.Title size="4">{action === "follow" ? `Follow back ${plural(picked.size, "person", "people")}?` : `Unfollow ${plural(picked.size, "account")}?`}</AlertDialog.Title>
           <AlertDialog.Description size="2">
-            {action === "follow" ? "GH Stats will follow these people from your account. Each of them gets a notification from GitHub." : "GH Stats will unfollow these accounts from your account. GitHub doesn't notify them, and you can follow them again later."}
+            {action === "follow" ? "My GH Stats will follow these people from your account. Each of them gets a notification from GitHub." : "My GH Stats will unfollow these accounts from your account. GitHub doesn't notify them, and you can follow them again later."}
           </AlertDialog.Description>
           <ul className="confirm-list">{[...picked.values()].map((a) => <li key={a.id}>@{a.login}</li>)}</ul>
-          <p className="muted small">They go one at a time, about {lim.gapMs / 1000} seconds apart. To stay inside GitHub's rules, GH Stats allows {lim.perHour} {action === "follow" ? "follows" : "unfollows"} an hour and {lim.perDay} a day.</p>
+          <p className="muted small">They go one at a time, about {lim.gapMs / 1000} seconds apart. To stay inside GitHub's rules, My GH Stats allows {lim.perHour} {action === "follow" ? "follows" : "unfollows"} an hour and {lim.perDay} a day.</p>
           <Flex gap="3" mt="4" justify="end">
             <AlertDialog.Cancel><Button variant="soft" color="gray">Cancel</Button></AlertDialog.Cancel>
             <AlertDialog.Action><Button color={action === "unfollow" ? "red" : "jade"} onClick={go}>{verb} {num(picked.size)}</Button></AlertDialog.Action>
@@ -409,13 +409,13 @@ function DataPanel() {
   return (
     <section className="panel danger-zone">
       <div className="panel-head"><h2>Your data</h2></div>
-      <p className="muted">GH Stats keeps your follower lists, the changes your snapshots found and a count for each snapshot day. Read exactly what's kept in the <a href="/privacy">privacy policy</a>. Deleting erases it all and removes GH Stats' access on GitHub.</p>
+      <p className="muted">My GH Stats keeps your follower lists, the changes your snapshots found and a count for each snapshot day. Read exactly what's kept in the <a href="/privacy">privacy policy</a>. Deleting erases it all and removes My GH Stats' access on GitHub.</p>
       {err && <p className="bad small">{err}</p>}
       <AlertDialog.Root>
         <AlertDialog.Trigger><Button color="red" variant="outline" disabled={busy}>{busy ? <Spinner /> : null}Delete my data</Button></AlertDialog.Trigger>
         <AlertDialog.Content maxWidth="440px">
           <AlertDialog.Title size="4">Delete everything?</AlertDialog.Title>
-          <AlertDialog.Description size="2">Your lists, snapshots and timeline are erased, and GH Stats' access to your GitHub account is revoked. This can't be undone.</AlertDialog.Description>
+          <AlertDialog.Description size="2">Your lists, snapshots and timeline are erased, and My GH Stats' access to your GitHub account is revoked. This can't be undone.</AlertDialog.Description>
           <Flex gap="3" mt="5" justify="end">
             <AlertDialog.Cancel><Button variant="soft" color="gray">Cancel</Button></AlertDialog.Cancel>
             <AlertDialog.Action><Button color="red" onClick={del}>Delete my data</Button></AlertDialog.Action>

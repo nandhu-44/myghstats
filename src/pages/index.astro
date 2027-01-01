@@ -3,7 +3,7 @@ import { AccountCta, QuickLook } from "../components/Home.jsx";
 import Base from "../layouts/Base.astro";
 import { FAQ } from "../lib/faq.js";
 import { AUTHOR, NAME, REPO } from "../lib/site.js";
-const title = "GH Stats: who unfollowed you on GitHub, and your GitHub Wrapped";
+const title = "My GH Stats: who unfollowed you on GitHub, and your GitHub Wrapped";
 const about = {
   "@context": "https://schema.org",
   "@graph": [
@@ -26,7 +26,7 @@ const features = [
   <section class="hero">
     <div class="page">
       <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Followers, unfollowers and your year on GitHub</p>
-      <h1>GitHub never tells you who <em>unfollowed</em> you. GH Stats does.</h1>
+      <h1>GitHub never tells you who <em>unfollowed</em> you. My GH Stats does.</h1>
       <p class="hero-lead">See who doesn't follow back, who left since your last snapshot, and a Wrapped for every year you've been on GitHub.</p>
       <AccountCta client:load />
       <div class="hero-art" aria-hidden="true">
@@ -49,7 +49,7 @@ const features = [
     <section class="how">
       <h2 class="section-title">How it works</h2>
       <ol>
-        <li><b>Continue with GitHub.</b> GH Stats signs you in through a GitHub App. It asks for no access to your repositories or email.</li>
+        <li><b>Continue with GitHub.</b> My GH Stats signs you in through a GitHub App. It asks for no access to your repositories or email.</li>
         <li><b>Take a snapshot.</b> It saves your followers and following. Nothing is read until you press the button, and nothing runs in the background.</li>
         <li><b>Come back and take another.</b> Each snapshot is compared with the last, so you see who followed, who left and how your numbers moved.</li>
       </ol>
@@ -67,7 +67,7 @@ const features = [
 
     <section class="rules">
       <h2 class="section-title">Plays by GitHub's rules</h2>
-      <p>GitHub <a href="https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies">bans automated and bulk following</a>. GH Stats never follows or unfollows anyone on its own: you pick each account and confirm, changes go out one at a time, following is only offered for people who already follow you, and every account has hourly and daily caps.</p>
+      <p>GitHub <a href="https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies">bans automated and bulk following</a>. My GH Stats never follows or unfollows anyone on its own: you pick each account and confirm, changes go out one at a time, following is only offered for people who already follow you, and every account has hourly and daily caps.</p>
     </section>
 
     <section class="faq-short">

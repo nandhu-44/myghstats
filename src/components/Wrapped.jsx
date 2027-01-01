@@ -57,7 +57,7 @@ function Inner() {
     <section className="panel gate wrapped-gate">
       <Sparkles size={30} aria-hidden="true" />
       <h2>Sign in to open your Wrapped</h2>
-      <p className="muted">GitHub only shares contribution details with signed-in apps, so GH Stats needs your sign-in to read them. Nothing from your Wrapped is saved.</p>
+      <p className="muted">GitHub only shares contribution details with signed-in apps, so My GH Stats needs your sign-in to read them. Nothing from your Wrapped is saved.</p>
       <div className="cta-row"><Btn kind="primary" size="3" href={SIGNIN}>Continue with GitHub</Btn><Btn size="3" href="/wrapped?demo=1">See a demo Wrapped</Btn></div>
     </section>
   );

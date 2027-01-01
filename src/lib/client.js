@@ -6,7 +6,7 @@ export async function call(path, opts = {}) {
     try { body = await res.json(); } catch { /* no JSON */ }
     return { ok: res.ok, status: res.status, body: body || {} };
   } catch {
-    return { ok: false, status: 0, body: { error: "Couldn't reach GH Stats. Check your connection and try again." } };
+    return { ok: false, status: 0, body: { error: "Couldn't reach My GH Stats. Check your connection and try again." } };
   }
 }
 

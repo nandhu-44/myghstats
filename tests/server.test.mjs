@@ -242,7 +242,7 @@ test("full flow: sign in, first snapshot on request, changes, insights, wrapped,
   // There's no scheduled job any more: nothing snapshots people who didn't ask.
   assert.strictEqual((await c.go("/api/cron/snapshot")).status, 404);
 
-  // Wrapped: the year from GitHub's contribution data, plus follows recorded by GH Stats.
+  // Wrapped: the year from GitHub's contribution data, plus follows recorded by My GH Stats.
   const wr = await c.getJson("/api/wrapped?year=2026");
   assert.strictEqual(wr.status, 200, JSON.stringify(wr.body));
   assert.strictEqual(wr.body.login, "octo");

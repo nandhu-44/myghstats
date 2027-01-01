@@ -86,7 +86,7 @@ export function startDevServer(port = Number(process.env.PORT) || 3000) {
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const apiPort = Number(process.env.API_PORT) || 3001;
   await startDevServer(apiPort);
-  console.log(`GH Stats functions on http://localhost:${apiPort}`);
+  console.log(`My GH Stats functions on http://localhost:${apiPort}`);
   const astro = spawn("npx", ["astro", "dev"], { stdio: "inherit", env: { ...process.env, API_PORT: String(apiPort) } });
   astro.on("exit", (code) => process.exit(code ?? 0));
 }

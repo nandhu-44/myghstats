@@ -1,7 +1,7 @@
 // POST /api/follow  {"action": "unfollow" | "follow", "login": "<username>"}
 // One follow or unfollow that the signed-in user picked and confirmed on the dashboard.
 // - Unfollow: only accounts they follow. Follow: only follow-back of accounts that follow them,
-//   so GH Stats can't be used to mass-follow strangers (GitHub bans automated or high-volume following).
+//   so My GH Stats can't be used to mass-follow strangers (GitHub bans automated or high-volume following).
 // - Server-side limits per hour and per day, and at least a second between actions.
 // - Needs the GitHub App's "Followers" account permission (read and write), and the App installed
 //   on the user's account: GitHub refuses follows from a user token when the App isn't installed.
@@ -51,11 +51,11 @@ export const POST = handle(async (request) => {
   const verb = action === "follow" ? "followed" : "unfollowed";
   if (inHour.length >= lim.perHour) {
     const at = new Date(inHour[inHour.length - lim.perHour] + 3600e3);
-    return fail(429, `You've ${verb} ${lim.perHour} accounts in the last hour, the most GH Stats allows. You can carry on after ${hhmm(at)}.`, { retryAt: at, limit: true });
+    return fail(429, `You've ${verb} ${lim.perHour} accounts in the last hour, the most My GH Stats allows. You can carry on after ${hhmm(at)}.`, { retryAt: at, limit: true });
   }
   if (mine.length >= lim.perDay) {
     const at = new Date(mine[mine.length - lim.perDay] + 86400e3);
-    return fail(429, `You've ${verb} ${lim.perDay} accounts in the last 24 hours, the most GH Stats allows. You can carry on after ${hhmm(at)}.`, { retryAt: at, limit: true });
+    return fail(429, `You've ${verb} ${lim.perDay} accounts in the last 24 hours, the most My GH Stats allows. You can carry on after ${hhmm(at)}.`, { retryAt: at, limit: true });
   }
 
   let token;
@@ -89,12 +89,12 @@ export const POST = handle(async (request) => {
   const github = { status: res.status, message: message.slice(0, 200), needs: res.headers.get("x-accepted-github-permissions") || null };
   console.warn("follow failed", JSON.stringify({ action, ...github, remaining: res.headers.get("x-ratelimit-remaining") }));
   if (res.status === 429 || (res.status === 403 && (retryAfter || res.headers.get("x-ratelimit-remaining") === "0" || /rate limit/i.test(message)))) {
-    return fail(429, "GitHub asked GH Stats to slow down. Wait a minute, then try again.", { retryAfter: retryAfter || 60, github });
+    return fail(429, "GitHub asked My GH Stats to slow down. Wait a minute, then try again.", { retryAfter: retryAfter || 60, github });
   }
   if (res.status === 403 && /not accessible by integration|permission/i.test(message)) {
     const app = await appInstallation(token);
     if (app.installed === false) {
-      return fail(403, "The GH Stats GitHub App isn't installed on your account yet, and GitHub needs that before it can follow or unfollow for you.",
+      return fail(403, "The My GH Stats GitHub App isn't installed on your account yet, and GitHub needs that before it can follow or unfollow for you.",
         { needsInstall: true, installUrl: appInstallUrl(), github });
     }
     return fail(403, `GitHub refused: this sign-in doesn't have the Followers (read and write) permission.`, { needsPermission: true, github });

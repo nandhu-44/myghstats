@@ -34,7 +34,7 @@ function markdown(html, site) {
   return down.turndown(/<main[^>]*>([\s\S]*?)<\/main>/.exec(html)[1].replace(/<p class="crumb"><a href="\/guides">Guides<\/a><\/p>/, "")).trim();
 }
 
-const summary = `# GH Stats
+const summary = `# My GH Stats
 
 > A free, open-source website that shows someone's GitHub followers, who doesn't follow them back, their mutuals and, by comparing snapshots they take, who unfollowed them. It also makes a GitHub Wrapped: a year of someone's public GitHub activity as a shareable story.
 
@@ -62,7 +62,7 @@ export default function afterBuild() {
 
 ## Use it
 
-- [GH Stats](${site}/): the home page, with the quick look and sign-in
+- [My GH Stats](${site}/): the home page, with the quick look and sign-in
 - [Wrapped](${site}/wrapped): a year on GitHub as a story
 - [Demo](${site}/demo): the dashboard with made-up accounts, no sign-in needed
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GH Stats from the command line: GitHub follower stats.
+"""My GH Stats from the command line: GitHub follower stats.
 
 Shows, for any GitHub username:
   - followers and following (with account type: User / Organization / Bot)
@@ -297,7 +297,7 @@ def write_html(path: Path, username: str, snap: dict, r: dict, events: list[dict
     doc = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GH Stats: {esc(username)}</title>
+<title>My GH Stats: {esc(username)}</title>
 <style>
 :root{{color-scheme:light dark;--bg:#fafafa;--raised:#fff;--surface:#f0f0f0;--fg:#171717;--muted:#636363;--line:#e5e5e5;--brand:#047857;--warn:#8f4a00;--violet:#7c3aed}}
 @media (prefers-color-scheme:dark){{:root{{--bg:#0a0a0a;--raised:#141414;--surface:#1f1f1f;--fg:#f5f5f5;--muted:#a3a3a3;--line:#282828;--brand:#10b981;--warn:#ffb84d;--violet:#a78bfa}}}}
@@ -323,7 +323,7 @@ h2{{margin:30px 0 8px;font-size:18px}}table{{width:100%;border-collapse:collapse
 td{{padding:7px 10px;border-bottom:1px solid var(--line)}}a{{color:var(--fg);text-underline-offset:3px}}a:hover{{color:var(--brand)}}.empty{{color:var(--muted)}}
 .table-wrap{{overflow-x:auto}}
 </style></head><body><main>
-<p class="brand">GH Stats</p>
+<p class="brand">My GH Stats</p>
 <h1>Follower stats: <a href="https://github.com/{esc(username)}">{esc(username)}</a></h1>
 <p class="sub">Snapshot {esc(snap['taken_at'])}{' · compared with ' + esc(r['previous_snapshot']) if r['previous_snapshot'] else ' · first run, no comparison yet'}</p>
 <div class="stats">{''.join(f'<div class="stat"><b>{v}</b><span>{esc(k)}</span></div>' for k, v in stats)}</div>
