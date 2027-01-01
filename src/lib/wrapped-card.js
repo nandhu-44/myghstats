@@ -24,12 +24,8 @@ export async function drawCard(s, format = "story") {
   const [W, H] = FORMATS[format], tall = format === "story";
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const c = cv.getContext("2d"), P = 84;
-  // Background: near-black with an emerald glow and a cobalt one.
+  // Background: flat near-black.
   c.fillStyle = "#0a0a0a"; c.fillRect(0, 0, W, H);
-  const g1 = c.createRadialGradient(W * 0.15, H * 0.08, 0, W * 0.15, H * 0.08, W * 0.9); g1.addColorStop(0, "rgba(16,185,129,.5)"); g1.addColorStop(1, "rgba(16,185,129,0)");
-  c.fillStyle = g1; c.fillRect(0, 0, W, H);
-  const g2 = c.createRadialGradient(W * 0.95, H * 0.9, 0, W * 0.95, H * 0.9, W * 0.7); g2.addColorStop(0, "rgba(37,99,235,.35)"); g2.addColorStop(1, "rgba(37,99,235,0)");
-  c.fillStyle = g2; c.fillRect(0, 0, W, H);
 
   let y = tall ? 150 : 110;
   c.fillStyle = "#6ee7b7"; c.font = `700 ${tall ? 34 : 28}px ${MONO}`; c.textBaseline = "alphabetic";
