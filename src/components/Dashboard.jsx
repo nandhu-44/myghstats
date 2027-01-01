@@ -193,6 +193,12 @@ function Lists({ view, tab, setTab, data, setData, demo, setNotice }) {
   const [confirming, setConfirming] = useState(false);
   const [run, setRun] = useState(null); // { action, total, done, errors, now, stopped }
   const stop = useRef(false);
+  const tabsRef = useRef(null);
+  useEffect(() => {
+    const el = tabsRef.current?.querySelector('[aria-selected="true"]');
+    const box = tabsRef.current;
+    if (el && box && box.scrollWidth > box.clientWidth) box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+  }, [tab]);
   const action = TAB_ACTION[tab], lim = LIMITS[action];
   const full = view[tab];
 
@@ -255,7 +261,7 @@ function Lists({ view, tab, setTab, data, setData, demo, setNotice }) {
   const running = run && !run.finished;
   return (
     <section className="panel lists">
-      <div className="tabs" role="tablist" aria-label="Lists">
+      <div className="tabs" role="tablist" aria-label="Lists" ref={tabsRef}>
         {TABS.map(([key, label]) => (
           <button key={key} type="button" role="tab" aria-selected={key === tab} onClick={() => changeTab(key)} disabled={running && key !== tab}>{label} <b>{num(view[key].length)}</b></button>
         ))}
