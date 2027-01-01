@@ -122,7 +122,28 @@ export function createFakeGitHub({ clientId, clientSecret, accessTtl = 28800 }) 
       return res.end();
     }
     if (p === "/graphql" && req.method === "POST") {
-      const { variables } = JSON.parse(await body(req));
+      const { query, variables } = JSON.parse(await body(req));
+      if (/contributionsCollection/.test(query)) {
+        if (variables.login !== "octo") return send(res, 200, { data: { user: null }, errors: [{ message: `Could not resolve to a User with the login of '${variables.login}'.` }] });
+        const day = (date, contributionCount) => ({ date, contributionCount });
+        return send(res, 200, { data: { user: {
+          login: "octo", name: "Octo", avatarUrl: "", createdAt: "2015-03-01T00:00:00Z",
+          followers: { totalCount: state.followers.length }, following: { totalCount: state.following.length },
+          contributionsCollection: {
+            totalCommitContributions: 9, totalIssueContributions: 1, totalPullRequestContributions: 2,
+            totalPullRequestReviewContributions: 0, totalRepositoryContributions: 1, restrictedContributionsCount: 3,
+            contributionCalendar: { totalContributions: 12, weeks: [
+              { contributionDays: [day("2025-12-31", 4), day("2026-01-01", 2), day("2026-01-02", 3), day("2026-01-03", 0)] },
+              { contributionDays: [day("2026-06-06", 5), day("2026-06-07", 2)] },
+            ] },
+            commitContributionsByRepository: [
+              { contributions: { totalCount: 6 }, repository: { nameWithOwner: "octo/public", isPrivate: false, stargazerCount: 40, primaryLanguage: { name: "Go", color: "#00ADD8" } } },
+              { contributions: { totalCount: 3 }, repository: { nameWithOwner: "octo/secret", isPrivate: true, stargazerCount: 0, primaryLanguage: null } },
+            ],
+          },
+          repositories: { nodes: [{ name: "public", createdAt: "2026-02-01T00:00:00Z", stargazerCount: 40, isFork: false }] },
+        } } });
+      }
       const start = variables.after ? Number(variables.after) : 0;
       const slice = state.followers.slice(start, start + 100);
       return send(res, 200, { data: { user: { followers: {

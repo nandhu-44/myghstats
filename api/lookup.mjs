@@ -41,7 +41,7 @@ export const GET = handle(async (request) => {
   const res = await fetch(`${githubApi()}${target.pathname}${qs.size ? "?" + qs : ""}`, {
     headers: {
       Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
-      Authorization: `Bearer ${token}`, "User-Agent": "ghfstats",
+      Authorization: `Bearer ${token}`, "User-Agent": "gh-stats",
     },
   });
   const headers = new Headers({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });

@@ -31,7 +31,7 @@ after(async () => { server.close(); await fake.close(); });
 function enableSignIn() {
   Object.assign(process.env, {
     GITHUB_CLIENT_ID: CLIENT_ID, GITHUB_CLIENT_SECRET: CLIENT_SECRET,
-    AUTH_SECRET: "x".repeat(40), GHFS_MEMORY_STORE: "1", CRON_SECRET: "cron-secret-value",
+    AUTH_SECRET: "x".repeat(40), GHFS_MEMORY_STORE: "1",
   });
 }
 
@@ -92,6 +92,35 @@ test("tokens are encrypted and cookies signed; tampering is rejected", () => {
   assert.strictEqual(cryptoLib.unsign("garbage"), null);
 });
 
+test("wrapped summaries: streaks, busiest times, languages and titles", async () => {
+  const w = await import("../lib/wrapped.mjs");
+  const weeks = [{ contributionDays: [
+    { date: "2025-12-31", contributionCount: 9 }, { date: "2026-03-01", contributionCount: 1 }, { date: "2026-03-02", contributionCount: 2 },
+    { date: "2026-03-03", contributionCount: 3 }, { date: "2026-03-04", contributionCount: 0 }, { date: "2026-03-07", contributionCount: 10 },
+  ] }];
+  const repo = (name, n, lang, priv = false) => ({ contributions: { totalCount: n }, repository: { nameWithOwner: name, isPrivate: priv, stargazerCount: 1, primaryLanguage: lang ? { name: lang, color: "#123456" } : null } });
+  const user = { login: "me", name: null, avatarUrl: "", createdAt: "2020-05-05T00:00:00Z", followers: { totalCount: 5 }, following: { totalCount: 2 },
+    contributionsCollection: { totalCommitContributions: 14, totalIssueContributions: 0, totalPullRequestContributions: 2, totalPullRequestReviewContributions: 0,
+      totalRepositoryContributions: 0, restrictedContributionsCount: 0, contributionCalendar: { totalContributions: 16, weeks },
+      commitContributionsByRepository: [repo("me/a", 10, "Rust"), repo("me/b", 4, "Python"), repo("me/hidden", 50, "Rust", true)] },
+    repositories: { nodes: [] } };
+  const events = [{ kind: "followed_you", at: new Date("2026-04-01") }, { kind: "followed_you", at: new Date("2025-04-01") }, { kind: "unfollowed_you", at: new Date("2026-05-01") }];
+  const s = w.summarizeWrapped(user, 2026, events);
+  assert.strictEqual(s.days.length, 5, "days outside the year are dropped");
+  assert.deepStrictEqual(s.longestStreak, { days: 3, from: "2026-03-01", to: "2026-03-03" });
+  assert.deepStrictEqual(s.busiestDay, { date: "2026-03-07", count: 10 });
+  assert.strictEqual(s.busiestMonth.name, "March");
+  assert.strictEqual(s.busiestWeekday.name, "Saturday");
+  assert.deepStrictEqual(s.repos.map((r) => r.name), ["me/a", "me/b"]);
+  assert.deepStrictEqual(s.languages.map((l) => [l.name, l.share]), [["Rust", 0.71], ["Python", 0.29]]);
+  assert.deepStrictEqual(s.follows, { gained: 1, lost: 1, followedBack: 0, unfollowed: 0 });
+  assert.ok(s.archetype.title);
+  assert.strictEqual(w.summarizeWrapped(user, 2026, null).follows, null, "no follows for someone else's Wrapped");
+  assert.strictEqual(w.archetype({ ...s, contributions: { ...s.contributions, total: 0 } }).key, "quiet");
+  assert.strictEqual(w.defaultYear(new Date("2027-01-15T00:00:00Z")), 2026);
+  assert.strictEqual(w.defaultYear(new Date("2027-03-15T00:00:00Z")), 2027);
+});
+
 test("insight summaries", () => {
   const now = Date.parse("2026-11-27T00:00:00Z");
   const list = [
@@ -110,22 +139,17 @@ test("insight summaries", () => {
 
 // ------------------------------------------------------------ end to end
 
-test("static page is served and sign-in stays hidden until configured", async () => {
+test("sign-in stays hidden until configured", async () => {
   for (const k of ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "AUTH_SECRET", "GHFS_MEMORY_STORE"]) delete process.env[k];
-  const home = await fetch(base + "/");
-  assert.strictEqual(home.status, 200);
-  const html = await home.text();
-  assert.match(html, /id="lookup"/);
-  assert.match(html, /account\.js/);
   const c = client();
   assert.deepStrictEqual((await c.getJson("/api/config")).body, { signIn: false, signedIn: false });
   const login = await c.go("/api/auth/login");
   assert.strictEqual(login.headers.get("location"), "/?signin=unavailable");
   assert.strictEqual((await c.getJson("/api/me")).status, 503);
-  assert.strictEqual((await fetch(base + "/dashboard")).status, 200);
+  assert.strictEqual((await c.getJson("/api/wrapped")).status, 503);
 });
 
-test("full flow: sign in, baseline, changes, refresh, insights, cron, re-auth, sign out, delete", async () => {
+test("full flow: sign in, first snapshot on request, changes, insights, wrapped, re-auth, sign out, delete", async () => {
   enableSignIn();
   fake.state.followers = [acct(1, "alice"), acct(2, "bob"), acct(3, "carol"), acct(4, "acme-bot", "Bot")];
   fake.state.following = [acct(2, "bob"), acct(7, "dave"), acct(8, "acme", "Organization")];
@@ -153,14 +177,23 @@ test("full flow: sign in, baseline, changes, refresh, insights, cron, re-auth, s
   const evil = await c.go("/api/sync", { method: "POST", headers: { origin: "https://evil.example" } });
   assert.strictEqual(evil.status, 403);
 
-  // Sign-in already stored the first snapshot as a baseline.
+  // Signing in reads no follower lists: nothing is stored until the first snapshot is asked for.
   let me = (await c.getJson("/api/me")).body;
-  assert.ok(me.user.lastSnapshotAt, "sign-in should take the first snapshot");
+  assert.strictEqual(me.user.lastSnapshotAt, null, "sign-in must not take a snapshot");
+  assert.strictEqual(me.followers.length, 0);
+  assert.strictEqual(me.daily.length, 0);
+
+  // The first snapshot, on request, is a baseline.
+  let r = await c.getJson("/api/sync", { method: "POST", headers: { origin: base } });
+  assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+  assert.strictEqual(r.body.baseline, true);
+  me = (await c.getJson("/api/me")).body;
+  assert.ok(me.user.lastSnapshotAt);
   assert.strictEqual(me.followers.length, 4);
   assert.strictEqual(me.daily[0].mutuals, 1);
 
   // A sync with nothing changed records no changes.
-  let r = await c.getJson("/api/sync", { method: "POST", headers: { origin: base } });
+  r = await c.getJson("/api/sync", { method: "POST", headers: { origin: base } });
   assert.strictEqual(r.status, 200, JSON.stringify(r.body));
   assert.strictEqual(r.body.baseline, false);
   assert.strictEqual(r.body.changes, 0);
@@ -206,11 +239,21 @@ test("full flow: sign in, baseline, changes, refresh, insights, cron, re-auth, s
   }
   assert.strictEqual((await client().getJson("/api/lookup?path=%2Fusers%2Focto")).status, 401);
 
-  // Cron needs the secret, then snapshots everyone.
-  assert.strictEqual((await c.getJson("/api/cron/snapshot")).status, 401);
-  const cron = await c.getJson("/api/cron/snapshot", { headers: { authorization: "Bearer cron-secret-value" } });
-  assert.strictEqual(cron.status, 200);
-  assert.strictEqual(cron.body.done, 1);
+  // There's no scheduled job any more: nothing snapshots people who didn't ask.
+  assert.strictEqual((await c.go("/api/cron/snapshot")).status, 404);
+
+  // Wrapped: the year from GitHub's contribution data, plus follows recorded by GH Stats.
+  const wr = await c.getJson("/api/wrapped?year=2026");
+  assert.strictEqual(wr.status, 200, JSON.stringify(wr.body));
+  assert.strictEqual(wr.body.login, "octo");
+  assert.strictEqual(wr.body.year, 2026);
+  assert.strictEqual(wr.body.contributions.total, 12);
+  assert.ok(Array.isArray(wr.body.days) && wr.body.days.length > 0);
+  assert.ok(!wr.body.repos.some((x) => x.private), "private repositories aren't named");
+  assert.strictEqual(typeof wr.body.follows.gained, "number");
+  assert.strictEqual((await c.getJson("/api/wrapped?year=1999")).status, 400);
+  assert.strictEqual((await c.getJson("/api/wrapped?year=2026&login=bad..name")).status, 400);
+  assert.strictEqual((await client().getJson("/api/wrapped?year=2026")).status, 401);
 
   // If GitHub stops accepting the refresh token, the user is asked to sign in again.
   fake.state.refresh.clear();
@@ -221,8 +264,6 @@ test("full flow: sign in, baseline, changes, refresh, insights, cron, re-auth, s
   assert.strictEqual(r.body.reauth, true);
   me = (await c.getJson("/api/me")).body;
   assert.strictEqual(me.user.needsReauth, true);
-  const cron2 = await c.getJson("/api/cron/snapshot", { headers: { authorization: "Bearer cron-secret-value" } });
-  assert.strictEqual(cron2.body.total, 0, "users needing re-auth are skipped");
   const eventsBefore = me.events.length;
   assert.ok(eventsBefore > 3);
   await c.signIn();
@@ -444,6 +485,7 @@ test("deleting keeps only the account id: follow limits carry over and blocked a
     // Signing in again works, but the limit still applies.
     await c.signIn();
     assert.strictEqual((await c.getJson("/api/me")).status, 200);
+    await c.getJson("/api/sync", { method: "POST", headers: { origin: base } });
     const r = await c.getJson("/api/follow", {
       method: "POST", headers: { origin: base, "content-type": "application/json" }, body: JSON.stringify({ action: "follow", login: "fan1" }),
     });
@@ -452,7 +494,7 @@ test("deleting keeps only the account id: follow limits carry over and blocked a
     await c.getJson("/api/account", { method: "DELETE", headers: { origin: base } });
     assert.strictEqual((await memory.getDeletedUser(id)).deletions, 2);
 
-    // The daily job prunes follow-limit records once they're two days old.
+    // Follow-limit records are pruned once they're two days old.
     await memory.pruneActions(new Date(now + 1000));
     assert.deepStrictEqual(await memory.recentActions(id, new Date(0)), []);
 
@@ -466,111 +508,5 @@ test("deleting keeps only the account id: follow limits carry over and blocked a
   } finally {
     Object.assign(fake.state, prev);
     delete process.env.GHFS_FOLLOW_GAP_MS; delete process.env.GHFS_RATE_LIMITS;
-  }
-});
-
-test("daily snapshots through the queue: one signed job per user, fallback, duplicates, forgeries, retries", async () => {
-  enableSignIn();
-  Object.assign(process.env, { GHFS_SNAPSHOT_QUEUE: "on", GHFS_RATE_LIMITS: "off" });
-  const q = await import("../lib/snapshot-queue.mjs");
-  const prev = { me: fake.state.me, followers: fake.state.followers, following: fake.state.following };
-  const id = 999001;
-  fake.state.me = { id, login: "queued", name: "Queued", avatar_url: "" };
-  fake.state.followers = [acct(41, "q1")];
-  fake.state.following = [];
-  const sent = [];
-  let mode = "ok";
-  q.setQueueForTests({
-    async sendBatch(topic, messages) {
-      if (mode === "down") throw new Error("queue unavailable");
-      sent.push(...messages.map((m) => ({ topic, ...m })));
-      return messages.map((m) => (mode === "refuse-mine" && q.readJob(m.payload).userId === id
-        ? { status: "failed", statusCode: 500, error: "nope", retryable: true } : { status: "sent", messageId: String(sent.length) }));
-    },
-  });
-  const cron = () => fetch(base + "/api/cron/snapshot", { headers: { authorization: "Bearer cron-secret-value" } }).then((r) => r.json());
-  const queuedFor = () => sent.filter((m) => q.readJob(m.payload)?.userId === id);
-  // Pretend the user's last snapshot was a day ago, so they're due again.
-  const age = async () => memory.saveSnapshot(id, {
-    login: "queued", name: "Queued", avatarUrl: "", followers: (await memory.getEdges(id)).followers, following: [],
-    events: [], daily: { day: "2000-01-01", followers: 0, following: 0, mutuals: 0 }, at: new Date(Date.now() - 86400e3),
-  });
-  try {
-    await client().signIn(); // baseline snapshot
-
-    // Just snapshotted, so not due: the cron job queues nothing for this user.
-    let r = await cron();
-    assert.strictEqual(r.mode, "queue");
-    assert.strictEqual(queuedFor().length, 0);
-    assert.ok(r.fresh >= 1);
-
-    // A day later the cron job queues a signed job, without an idempotency key, and snapshots nobody itself.
-    await age();
-    const before = (await memory.getUser(id)).lastSnapshotAt;
-    r = await cron();
-    assert.strictEqual(r.queued, r.total);
-    assert.strictEqual(r.done, 0);
-    assert.strictEqual(queuedFor().length, 1, "a job was queued for the user");
-    const mine = queuedFor()[0];
-    assert.strictEqual(mine.topic, q.TOPIC);
-    assert.ok(!("idempotencyKey" in mine), "sends carry no idempotency key (it doubles their cost)");
-    assert.deepStrictEqual((await memory.getUser(id)).lastSnapshotAt, before);
-    // A second cron call before the job has run queues it again; the consumer then does the work once.
-    await cron();
-    assert.strictEqual(queuedFor().length, 2);
-    const again = queuedFor()[1];
-
-    // The consumer takes the snapshot and records changes; a second delivery of the same job does nothing.
-    fake.state.followers = [acct(41, "q1"), acct(42, "q2")];
-    assert.strictEqual(await q.runSnapshotJob(memory, mine.payload), "ok");
-    assert.ok((await memory.getEvents(id)).some((e) => e.kind === "followed_you" && e.login === "q2"));
-    assert.strictEqual(await q.runSnapshotJob(memory, mine.payload), "done", "duplicate delivery is skipped");
-    assert.strictEqual(await q.runSnapshotJob(memory, again.payload), "done", "the second cron call's job is skipped");
-    r = await cron();
-    assert.strictEqual(queuedFor().length, 2, "after the snapshot, a third cron call queues nothing");
-
-    // Forged, tampered and stale jobs are ignored.
-    assert.strictEqual(await q.runSnapshotJob(memory, { job: `snap:${id}:${Date.now()}.forged` }), "invalid");
-    assert.strictEqual(await q.runSnapshotJob(memory, { job: mine.payload.job.replace(`snap:${id}:`, "snap:1001:") }), "invalid");
-    assert.strictEqual(await q.runSnapshotJob(memory, q.makeJob(id, new Date(Date.now() - 3 * 86400e3))), "invalid");
-    assert.strictEqual(await q.runSnapshotJob(memory, null), "invalid");
-    assert.strictEqual(await q.runSnapshotJob(memory, q.makeJob(123456789, new Date())), "gone");
-
-    // GitHub failures throw so the queue retries, and are recorded on the account.
-    await age();
-    const failing = q.makeJob(id, new Date(Date.now() + 1000));
-    const savedMe = fake.state.me;
-    fake.state.me = { ...savedMe, id: 1 }; // token now "belongs" to another account: permanent
-    await assert.rejects(q.runSnapshotJob(memory, failing), (e) => e.permanent === true);
-    fake.state.me = savedMe;
-    assert.deepStrictEqual(q.retryPolicy({ permanent: true }, { deliveryCount: 1 }), { acknowledge: true });
-    assert.deepStrictEqual(q.retryPolicy(new Error("x"), { deliveryCount: 1 }), { afterSeconds: 60 });
-    assert.deepStrictEqual(q.retryPolicy(new Error("x"), { deliveryCount: 3 }), { afterSeconds: 960 });
-    assert.deepStrictEqual(q.retryPolicy(new Error("x"), { deliveryCount: q.MAX_DELIVERIES }), { acknowledge: true });
-    const now = 1_700_000_000_000;
-    assert.deepStrictEqual(q.retryPolicy({ rateLimited: true, reset: now / 1000 + 600 }, { deliveryCount: 1 }, now), { afterSeconds: 630 });
-
-    // If the queue refuses a job, the cron job snapshots that user itself; if the queue is down, everyone.
-    mode = "refuse-mine";
-    fake.state.followers = [acct(41, "q1"), acct(42, "q2"), acct(43, "q3")];
-    await age();
-    r = await cron();
-    assert.strictEqual(r.done, 1);
-    assert.strictEqual(r.queued, r.total - 1);
-    assert.ok((await memory.getEvents(id)).some((e) => e.login === "q3"));
-    mode = "down";
-    await age();
-    r = await cron();
-    assert.ok(r.total >= 1);
-    assert.strictEqual(r.queued, 0);
-    assert.strictEqual(r.done + r.failed + r.reauth, r.total);
-
-    // The consumer route loads the real SDK and rejects requests that aren't queue deliveries.
-    const res = await fetch(base + "/api/queues/snapshot", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
-    assert.ok(res.status === 400 || res.status === 500, `got ${res.status}`);
-  } finally {
-    q.setQueueForTests(null);
-    Object.assign(fake.state, prev);
-    delete process.env.GHFS_SNAPSHOT_QUEUE; delete process.env.GHFS_RATE_LIMITS;
   }
 });
