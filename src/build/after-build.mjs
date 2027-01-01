@@ -16,7 +16,7 @@ const policy = (html) => {
   const inline = [...html.matchAll(/<script(?![^>]*\ssrc=)([^>]*)>([\s\S]*?)<\/script>/g)].filter(([, attrs]) => !/type="application\/ld\+json"/.test(attrs));
   const hashes = [...new Set(inline.map(([, , code]) => `'sha256-${createHash("sha256").update(code).digest("base64")}'`))];
   return ["default-src 'none'", `script-src 'self' ${hashes.join(" ")}`.trim(), "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://avatars.githubusercontent.com",
-    "font-src 'self'", "connect-src 'self'", "manifest-src 'self'", "base-uri 'none'", "form-action 'self'"].join("; ");
+    "font-src 'self' data:", "connect-src 'self'", "manifest-src 'self'", "base-uri 'none'", "form-action 'self'"].join("; ");
 };
 
 const PAGES = [...GUIDES.map((g) => ({ path: `guides/${g.slug}`, title: g.title, about: g.about })),

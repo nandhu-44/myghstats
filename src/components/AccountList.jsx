@@ -9,21 +9,25 @@ export function AccountGrid({ list, demo, picking, isPicked, why, onToggle, disa
   return (
     <ul className="accts">
       {shown.map((a) => {
+        const blocked = picking ? why(a) : null;
+        // One line under the name at most: why it can't be picked, or else when it happened.
+        const meta = blocked || (a.when ? dateTime(a.when) : null);
         const inner = (
           <>
             <Avatar id={a.id} login={a.login} demo={demo} />
-            <span className="login">{a.login}</span>
-            {a.when ? <span className="when">{dateTime(a.when)}</span> : a.type !== "User" && <span className={`type ${typeClass(a.type)}`}>{a.type === "Organization" ? "Org" : a.type}</span>}
+            <span className="acct-text">
+              <span className="login">{a.login}</span>
+              {meta && <span className={blocked ? "why" : "when"}>{meta}</span>}
+            </span>
+            {a.type !== "User" && <span className={`type ${typeClass(a.type)}`}>{a.type === "Organization" ? "Org" : a.type}</span>}
           </>
         );
         if (picking) {
-          const blocked = why(a);
           return (
             <li key={a.id}>
               <label className={`acct pick${blocked ? " off" : ""}${isPicked(a) ? " on" : ""}`} title={blocked || a.login}>
                 <input type="checkbox" checked={isPicked(a)} disabled={Boolean(blocked) || disabled} onChange={(e) => onToggle(a, e.target.checked)} aria-label={a.login} />
                 {inner}
-                {blocked && <span className="why">{blocked}</span>}
               </label>
             </li>
           );

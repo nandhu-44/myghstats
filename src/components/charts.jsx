@@ -40,7 +40,8 @@ export function HistoryChart({ rows }) {
   const h = hover != null ? rows[hover] : null;
   const prev = hover > 0 ? rows[hover - 1] : null;
   const share = h ? x(h) / W : 0;
-  const shift = share < 0.2 ? "0%" : share > 0.8 ? "-100%" : "-50%";
+  // Beside the crosshair, never on it, so the hovered dots stay visible; it flips sides past the middle.
+  const shift = share < 0.5 ? "14px" : "calc(-100% - 14px)";
   const delta = (k) => { if (!prev) return ""; const d = h[k] - prev[k]; return d ? ` (${d > 0 ? "+" : ""}${num(d)})` : ""; };
   const short = { day: "numeric", month: "short" };
   return (

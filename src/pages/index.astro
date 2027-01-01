@@ -25,12 +25,14 @@ const features = [
   <script is:inline type="application/ld+json" set:html={JSON.stringify(about)} />
   <section class="hero">
     <div class="page">
-      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Followers, unfollowers and your year on GitHub</p>
-      <h1>GitHub never tells you who <em>unfollowed</em> you. My GH Stats does.</h1>
-      <p class="hero-lead">See who doesn't follow back, who left since your last snapshot, and a Wrapped for every year you've been on GitHub.</p>
-      <AccountCta client:load />
+      <div class="hero-text">
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Followers, unfollowers and your year on GitHub</p>
+        <h1>GitHub never tells you who <em>unfollowed</em> you. My GH Stats does.</h1>
+        <p class="hero-lead">See who doesn't follow back, who left since your last snapshot, and a Wrapped for every year you've been on GitHub.</p>
+        <AccountCta client:load />
+      </div>
       <div class="hero-art" aria-hidden="true">
-        {Array.from({ length: 7 * 22 }, (_, i) => <i class={`lv${[0, 1, 0, 2, 1, 3, 0, 2, 4, 1, 0, 3, 2, 1][(i * 7 + (i >> 3)) % 14]}`} style={`animation-delay:${(i % 22) * 40}ms`} />)}
+        {Array.from({ length: 7 * 14 }, (_, i) => <i class={`lv${[0, 1, 0, 2, 1, 3, 0, 2, 4, 1, 0, 3, 2, 1][(i * 7 + (i >> 3)) % 14]}`} />)}
       </div>
     </div>
   </section>
