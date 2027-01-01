@@ -73,7 +73,7 @@ ${list(PAGES.filter((p) => p.path.startsWith("guides/")))}
 ## About
 
 ${list(PAGES.filter((p) => !p.path.startsWith("guides/")))}
-- [Source code](https://github.com/nandhu-44/ghfstats): MIT license, built with Astro and React
+- [Source code](https://github.com/nandhu-44/myghstats): MIT license, built with Astro and React
 - [All of the above as one file](${site}/llms-full.txt)
 `);
         await writeFile(join(out, "llms-full.txt"), `${full.join("\n\n---\n\n")}\n`);

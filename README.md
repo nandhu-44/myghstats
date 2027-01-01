@@ -16,9 +16,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/nandhu-44/ghfstats/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/nandhu-44/ghfstats/test.yml?branch=main&style=flat-square&label=tests" alt="Tests"></a>
+  <a href="https://github.com/nandhu-44/myghstats/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/nandhu-44/myghstats/test.yml?branch=main&style=flat-square&label=tests" alt="Tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8b7cff?style=flat-square" alt="MIT license"></a>
-  <a href="https://github.com/nandhu-44/ghfstats/stargazers"><img src="https://img.shields.io/github/stars/nandhu-44/ghfstats?style=flat-square&color=d2f36b" alt="GitHub stars"></a>
+  <a href="https://github.com/nandhu-44/myghstats/stargazers"><img src="https://img.shields.io/github/stars/nandhu-44/myghstats?style=flat-square&color=d2f36b" alt="GitHub stars"></a>
   <img src="https://img.shields.io/badge/built%20with-Astro-8b7cff?style=flat-square&logo=astro&logoColor=white" alt="Built with Astro">
 </p>
 
@@ -75,8 +75,8 @@ python3 cli/ghfstats.py octocat --html report.html
 You need Node.js 22.12 or later.
 
 ```bash
-git clone https://github.com/nandhu-44/ghfstats.git
-cd ghfstats
+git clone https://github.com/nandhu-44/myghstats.git
+cd myghstats
 npm install
 npm run dev
 ```
@@ -99,7 +99,7 @@ serverless functions on Vercel and Postgres on Neon.
 
 ## Contributing
 
-Bug reports and ideas are welcome in [Issues](https://github.com/nandhu-44/ghfstats/issues). For code changes, start
+Bug reports and ideas are welcome in [Issues](https://github.com/nandhu-44/myghstats/issues). For code changes, start
 with the [self-hosting guide](docs/self-hosting.md).
 
 ## Support
