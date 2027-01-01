@@ -9,14 +9,14 @@ import { gfm } from "turndown-plugin-gfm";
 import { GUIDES } from "../lib/guides.js";
 
 /**
- * The browser enforces this: a page can only talk to this site and to GitHub's API (for the quick look), and only
+ * The browser enforces this: a page can only talk to this site, and only
  * show pictures from here and GitHub's avatars.
  */
 const policy = (html) => {
   const inline = [...html.matchAll(/<script(?![^>]*\ssrc=)([^>]*)>([\s\S]*?)<\/script>/g)].filter(([, attrs]) => !/type="application\/ld\+json"/.test(attrs));
   const hashes = [...new Set(inline.map(([, , code]) => `'sha256-${createHash("sha256").update(code).digest("base64")}'`))];
   return ["default-src 'none'", `script-src 'self' ${hashes.join(" ")}`.trim(), "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://avatars.githubusercontent.com",
-    "font-src 'self'", "connect-src 'self' https://api.github.com", "manifest-src 'self'", "base-uri 'none'", "form-action 'self'"].join("; ");
+    "font-src 'self'", "connect-src 'self'", "manifest-src 'self'", "base-uri 'none'", "form-action 'self'"].join("; ");
 };
 
 const PAGES = [...GUIDES.map((g) => ({ path: `guides/${g.slug}`, title: g.title, about: g.about })),
@@ -38,7 +38,7 @@ const summary = `# My GH Stats
 
 > A free, open-source website that shows someone's GitHub followers, who doesn't follow them back, their mutuals and, by comparing snapshots they take, who unfollowed them. It also makes a GitHub Wrapped: a year of someone's public GitHub activity as a shareable story.
 
-- A quick look at any username works without signing in (counts and a few accounts from each list). Everything else needs "Continue with GitHub", which uses a GitHub App with no access to repositories or email.
+- Everything that reads from GitHub needs "Continue with GitHub", including a quick look at another username. The sign-in uses a GitHub App with no access to repositories or email.
 - Follower lists are only read when the person presses "Take a snapshot". Nothing runs in the background. Unfollows before someone's first snapshot can't be shown, because GitHub keeps no record of them.
 - Unfollowing and following back happen only for accounts the person picks, up to 10 at a time, one by one, within hourly and daily caps, because GitHub bans automated and bulk following.
 - Wrapped works for any year since 2008 and any public username, once signed in. Private contributions are counted but never named.
@@ -62,7 +62,7 @@ export default function afterBuild() {
 
 ## Use it
 
-- [My GH Stats](${site}/): the home page, with the quick look and sign-in
+- [My GH Stats](${site}/): the home page, with sign-in and, once signed in, a quick look at any account
 - [Wrapped](${site}/wrapped): a year on GitHub as a story
 - [Demo](${site}/demo): the dashboard with made-up accounts, no sign-in needed
 

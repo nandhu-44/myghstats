@@ -7,7 +7,7 @@ import Base from "../layouts/Base.astro";
   <p class="muted">Last updated: 1 January 2027</p>
 
   <div class="summary">
-    <p><strong>The short version.</strong> A quick look without signing in stores nothing on our side. If you sign in with GitHub,
+    <p><strong>The short version.</strong> Nothing is read from GitHub until you sign in with GitHub. When you sign in,
       My GH Stats stores your GitHub profile basics and an encrypted sign-in token, and when you take a snapshot, your follower and following lists,
       so it can compare one snapshot with the next. It only reads your lists when you ask. It never sells or shares your data, shows no ads and runs no analytics or tracking.
       <strong>Delete my data</strong> on your dashboard erases your data and revokes access. Only your numeric GitHub id is kept
@@ -41,10 +41,8 @@ import Base from "../layouts/Base.astro";
     <a href="https://github.com/nandhu-44/myghstats">on GitHub</a>, so you can check everything this page says.</p>
 
   <h2 id="without-signing-in">2. Without signing in</h2>
-  <p>A quick look at a username runs entirely in your browser. Your browser asks GitHub's public API for the account's counts and
-    a few followers, and loads profile pictures from GitHub. Those requests go straight to GitHub, so GitHub sees them under
-    <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">its own privacy statement</a>.
-    Nothing about the lookup is sent to or stored by My GH Stats.</p>
+  <p>Without signing in you can read these pages and try the demo, which uses made-up accounts. Nothing is fetched from GitHub
+    and nothing about your visit is stored. Looking up any account, including other people's, needs a GitHub sign-in.</p>
   <p>To stop one network from flooding the sign-in, the server counts sign-in attempts per IP address for 10 minutes.
     The address is combined with a secret and hashed before it's counted, so the address itself is never written down, and the
     counts are deleted once they expire.</p>

@@ -37,7 +37,7 @@ whenever you like, and each one is compared with the last, so you see exactly wh
 - **History:** every follow and unfollow your snapshots found, and a graph of your numbers
 - **Follower insights:** your most-followed followers, likely follow-for-follow accounts and your combined reach
 - **Tidy up safely:** unfollow or follow back up to 10 at a time, picked by you, inside GitHub's rules
-- **Quick look:** counts and a few accounts from any profile, without signing in
+- **Quick look:** full lists for any public account, once you're signed in
 
 ## Snapshots only when you ask
 

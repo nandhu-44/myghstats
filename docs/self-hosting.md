@@ -16,8 +16,7 @@ If you only want to use it, go to [myghstats.vercel.app](https://myghstats.verce
 
 | Mode | When | What you get |
 | --- | --- | --- |
-| Quick look | Visitor signed out | Counts and a few accounts per list, fetched from GitHub by the browser |
-| Signed in | After "Continue with GitHub" | Full lists, snapshots on request, history, insights, Wrapped, follow and unfollow |
+| Signed in | After "Continue with GitHub" | Quick look at any account, full lists, snapshots on request, history, insights, Wrapped, follow and unfollow |
 | Demo | `/demo` and `/wrapped?demo=1` | The dashboard and a Wrapped with made-up accounts, nothing fetched |
 
 The site is an [Astro](https://astro.build) build (React and Radix Themes) in `src/`, plus serverless functions in `api/`.

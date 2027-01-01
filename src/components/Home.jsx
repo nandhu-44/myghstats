@@ -48,24 +48,22 @@ export function AccountCta() {
   );
 }
 
-const GH = "https://api.github.com";
 const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 
-/** A lookup. Signed in, it goes through our server with your own GitHub sign-in; signed out, straight to GitHub. */
-async function gh(path, viaServer) {
-  const r = viaServer
-    ? await call("/api/lookup?path=" + encodeURIComponent(path))
-    : await fetch(GH + path, { headers: { accept: "application/vnd.github+json" } }).then(async (res) => ({ ok: res.ok, status: res.status, body: await res.json().catch(() => ({})), limit: res.headers.get("x-ratelimit-remaining") })).catch(() => ({ ok: false, status: 0, body: {} }));
+/** A lookup, through our server with your own GitHub sign-in. */
+async function gh(path) {
+  const r = await call("/api/lookup?path=" + encodeURIComponent(path));
   if (r.ok) return r.body;
   if (r.status === 404) throw new Error("GitHub has no account with that name.");
-  if (r.status === 403 || r.status === 429) throw new Error(viaServer ? (r.body.error || "You've made a lot of lookups. Try again in a while.") : "GitHub's limit for lookups without signing in is used up for this hour. Sign in for far more.");
+  if (r.status === 401) throw new Error("Sign in with GitHub to look accounts up.");
+  if (r.status === 403 || r.status === 429) throw new Error(r.body.error || "You've made a lot of lookups. Try again in a while.");
   throw new Error(r.body.error || r.body.message || "GitHub didn't answer. Try again in a moment.");
 }
 
 async function all(login, kind, onPage) {
   const out = [];
   for (let page = 1; page <= 50; page++) {
-    const batch = await gh(`/users/${login}/${kind}?per_page=100&page=${page}`, true);
+    const batch = await gh(`/users/${login}/${kind}?per_page=100&page=${page}`);
     out.push(...batch.map((a) => ({ login: a.login, id: a.id, type: a.type })));
     onPage(out.length);
     if (batch.length < 100) break;
@@ -87,7 +85,7 @@ export function QuickLook() {
   }, []);
   const full = Boolean(cfg && cfg.signedIn);
   // A ?user= link looks the account up as soon as we know whether you're signed in.
-  useEffect(() => { if (cfg && pending.current) { const u = pending.current; pending.current = null; look(null, u); } }, [cfg]);
+  useEffect(() => { if (cfg && cfg.signedIn && pending.current) { const u = pending.current; pending.current = null; look(null, u); } }, [cfg]);
   const tryName = (u) => { setName(u); look(null, u); };
 
   async function look(e, typed = name) {
@@ -96,22 +94,26 @@ export function QuickLook() {
     if (!LOGIN.test(login)) { setErr("That isn't a GitHub username."); return; }
     setErr(""); setRes(null); setBusy("Looking them up");
     try {
-      const user = await gh(`/users/${login}`, full);
-      if (full) {
-        const followers = await all(user.login, "followers", (n) => setBusy(`Reading followers: ${num(n)} of ${num(user.followers)}`));
-        const following = await all(user.login, "following", (n) => setBusy(`Reading following: ${num(n)} of ${num(user.following)}`));
-        const fol = new Set(followers.map((a) => a.id)), ing = new Set(following.map((a) => a.id));
-        setRes({ user, full: true, lists: { followers, following, mutuals: followers.filter((a) => ing.has(a.id)), notFollowingBack: following.filter((a) => !fol.has(a.id)), youDontFollowBack: followers.filter((a) => !ing.has(a.id)) } });
-      } else {
-        const [followers, following] = await Promise.all([gh(`/users/${user.login}/followers?per_page=12`), gh(`/users/${user.login}/following?per_page=12`)]);
-        setRes({ user, full: false, followers, following });
-      }
+      const user = await gh(`/users/${login}`);
+      const followers = await all(user.login, "followers", (n) => setBusy(`Reading followers: ${num(n)} of ${num(user.followers)}`));
+      const following = await all(user.login, "following", (n) => setBusy(`Reading following: ${num(n)} of ${num(user.following)}`));
+      const fol = new Set(followers.map((a) => a.id)), ing = new Set(following.map((a) => a.id));
+      setRes({ user, lists: { followers, following, mutuals: followers.filter((a) => ing.has(a.id)), notFollowingBack: following.filter((a) => !fol.has(a.id)), youDontFollowBack: followers.filter((a) => !ing.has(a.id)) } });
       const u = new URL(location.href); u.searchParams.set("user", user.login); history.replaceState(null, "", u);
     } catch (ex) { setErr(ex.message); }
     setBusy("");
   }
 
   const tabs = TABS.filter(([k]) => k !== "unfollowers");
+  if (!cfg) return <SiteTheme><p className="status-line"><Spinner /> One moment</p></SiteTheme>;
+  if (!full) return (
+    <SiteTheme>
+      <div className="locked">
+        <div><b>Sign in to look up any account.</b><p className="muted small">See anyone's full follower and following lists, who doesn't follow back and their mutuals, with your own GitHub sign-in. Nothing about them is saved.</p></div>
+        <Btn kind="primary" href={SIGNIN}><GitHubMark />Continue with GitHub</Btn>
+      </div>
+    </SiteTheme>
+  );
   return (
     <SiteTheme>
       <form className="lookup" onSubmit={look} role="search">
@@ -120,7 +122,7 @@ export function QuickLook() {
         </TextField.Root>
         <Btn size="3" type="submit" disabled={Boolean(busy)}>{busy ? <Spinner /> : null}Look up</Btn>
       </form>
-      <p className="muted small">{full ? "Full lists for any account, with your GitHub sign-in. Nothing about them is saved." : "Counts and a few accounts from each list, straight from GitHub. Sign in for full lists."}</p>
+      <p className="muted small">Full lists for any account, with your GitHub sign-in. Nothing about them is saved.</p>
       {busy && <p className="status-line" role="status"><Spinner /> {busy}</p>}
       {err && <p className="bad" role="alert">{err}</p>}
       {res && (
@@ -134,24 +136,9 @@ export function QuickLook() {
             <div className="stat"><span className="label">Following</span><span className="value">{num(res.user.following)}</span><span /></div>
             <div className="stat"><span className="label">Public repos</span><span className="value">{num(res.user.public_repos)}</span><span /></div>
           </div>
-          {res.full ? (
-            <>
-              <div className="tabs" role="tablist" aria-label="Lists">{tabs.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={k === tab} onClick={() => setTab(k)}>{label} <b>{num(res.lists[k].length)}</b></button>)}</div>
-              {res.lists[tab].length ? <AccountGrid list={res.lists[tab]} limit={600} /> : <p className="empty">Nobody here.</p>}
-            </>
-          ) : (
-            <>
-              <div className="cols">
-                <div><h3>Followers</h3>{res.followers.length ? <AccountGrid list={res.followers} /> : <p className="muted small">None.</p>}</div>
-                <div><h3>Following</h3>{res.following.length ? <AccountGrid list={res.following} /> : <p className="muted small">None.</p>}</div>
-              </div>
-              <div className="locked">
-                <div><b>See who doesn't follow back, and who unfollowed.</b><p className="muted small">Sign in for every follower of any account, your mutuals, and snapshots that catch unfollows.</p></div>
-                <Btn kind="primary" href={SIGNIN}><GitHubMark />Continue with GitHub</Btn>
-              </div>
-            </>
-          )}
-          {res.full && (res.user.followers > 5000 || res.user.following > 5000) && <p className="muted small">Lists stop at 5,000 accounts each.</p>}
+          <div className="tabs" role="tablist" aria-label="Lists">{tabs.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={k === tab} onClick={() => setTab(k)}>{label} <b>{num(res.lists[k].length)}</b></button>)}</div>
+          {res.lists[tab].length ? <AccountGrid list={res.lists[tab]} limit={600} /> : <p className="empty">Nobody here.</p>}
+          {(res.user.followers > 5000 || res.user.following > 5000) && <p className="muted small">Lists stop at 5,000 accounts each.</p>}
         </div>
       )}
       {!res && !busy && <p className="muted small try">Try <button type="button" className="linkish" onClick={() => tryName("octocat")}>octocat</button>, or your own username.</p>}
