@@ -7,12 +7,12 @@ export const BAR = 61;
 
 /** Wraps each React root. Light or dark comes from the class on <html> (see Base.astro). */
 export const SiteTheme = ({ children }) => (
-  <Theme accentColor="iris" grayColor="slate" radius="large" panelBackground="solid" hasBackground={false} appearance="inherit">{children}</Theme>
+  <Theme accentColor="jade" grayColor="gray" radius="large" panelBackground="solid" hasBackground={false} appearance="inherit">{children}</Theme>
 );
 
 const KINDS = {
-  default: { variant: "surface", color: "gray", highContrast: true }, primary: { variant: "solid", color: "iris" },
-  quiet: { variant: "ghost", color: "gray" }, danger: { variant: "outline", color: "red" }, lime: { variant: "solid", color: "lime" },
+  default: { variant: "surface", color: "gray", highContrast: true }, primary: { variant: "solid", color: "jade" },
+  quiet: { variant: "ghost", color: "gray" }, danger: { variant: "outline", color: "red" }, signal: { variant: "solid", color: "blue" },
 };
 /** A button, or a link that looks like one when it has an `href`. */
 export function Btn({ kind = "default", icon = false, size = "2", href, children, className, ...props }) {

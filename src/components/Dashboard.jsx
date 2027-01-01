@@ -314,7 +314,7 @@ function Lists({ view, tab, setTab, data, setData, demo, setNotice }) {
           <p className="muted small">They go one at a time, about {lim.gapMs / 1000} seconds apart. To stay inside GitHub's rules, GH Stats allows {lim.perHour} {action === "follow" ? "follows" : "unfollows"} an hour and {lim.perDay} a day.</p>
           <Flex gap="3" mt="4" justify="end">
             <AlertDialog.Cancel><Button variant="soft" color="gray">Cancel</Button></AlertDialog.Cancel>
-            <AlertDialog.Action><Button color={action === "unfollow" ? "red" : "iris"} onClick={go}>{verb} {num(picked.size)}</Button></AlertDialog.Action>
+            <AlertDialog.Action><Button color={action === "unfollow" ? "red" : "jade"} onClick={go}>{verb} {num(picked.size)}</Button></AlertDialog.Action>
           </Flex>
         </AlertDialog.Content>
       </AlertDialog.Root>

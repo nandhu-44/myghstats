@@ -4,7 +4,7 @@ import { date, num } from "./format.js";
 export const FORMATS = { story: [1080, 1920], square: [1080, 1080] };
 const SANS = '"Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif';
 const MONO = '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace';
-const RAMP = ["#201d3d", "#3a2fa3", "#6d5cff", "#a99dff", "#d2f36b"];
+const RAMP = ["#1f1f1f", "#064e3b", "#059669", "#10b981", "#6ee7b7"];
 
 async function fonts() {
   try { await Promise.all([document.fonts.load(`700 80px ${SANS}`), document.fonts.load(`500 40px ${SANS}`), document.fonts.load(`700 80px ${MONO}`)]); } catch { /* the stand-in fonts are fine */ }
@@ -24,17 +24,17 @@ export async function drawCard(s, format = "story") {
   const [W, H] = FORMATS[format], tall = format === "story";
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const c = cv.getContext("2d"), P = 84;
-  // Background: deep ink with a violet glow and a lime one.
-  c.fillStyle = "#0b0c10"; c.fillRect(0, 0, W, H);
-  const g1 = c.createRadialGradient(W * 0.15, H * 0.08, 0, W * 0.15, H * 0.08, W * 0.9); g1.addColorStop(0, "rgba(109,92,255,.55)"); g1.addColorStop(1, "rgba(109,92,255,0)");
+  // Background: near-black with an emerald glow and a cobalt one.
+  c.fillStyle = "#0a0a0a"; c.fillRect(0, 0, W, H);
+  const g1 = c.createRadialGradient(W * 0.15, H * 0.08, 0, W * 0.15, H * 0.08, W * 0.9); g1.addColorStop(0, "rgba(16,185,129,.5)"); g1.addColorStop(1, "rgba(16,185,129,0)");
   c.fillStyle = g1; c.fillRect(0, 0, W, H);
-  const g2 = c.createRadialGradient(W * 0.95, H * 0.9, 0, W * 0.95, H * 0.9, W * 0.7); g2.addColorStop(0, "rgba(210,243,107,.22)"); g2.addColorStop(1, "rgba(210,243,107,0)");
+  const g2 = c.createRadialGradient(W * 0.95, H * 0.9, 0, W * 0.95, H * 0.9, W * 0.7); g2.addColorStop(0, "rgba(37,99,235,.35)"); g2.addColorStop(1, "rgba(37,99,235,0)");
   c.fillStyle = g2; c.fillRect(0, 0, W, H);
 
   let y = tall ? 150 : 110;
-  c.fillStyle = "#d2f36b"; c.font = `700 ${tall ? 34 : 28}px ${MONO}`; c.textBaseline = "alphabetic";
+  c.fillStyle = "#6ee7b7"; c.font = `700 ${tall ? 34 : 28}px ${MONO}`; c.textBaseline = "alphabetic";
   c.fillText(`GITHUB WRAPPED ${s.year}`, P, y);
-  c.fillStyle = "rgba(238,240,245,.7)"; c.font = `500 ${tall ? 40 : 32}px ${SANS}`;
+  c.fillStyle = "rgba(245,245,245,.7)"; c.font = `500 ${tall ? 40 : 32}px ${SANS}`;
   c.fillText(`@${s.login}`, P, y += tall ? 66 : 52);
 
   // The title.
@@ -46,9 +46,9 @@ export async function drawCard(s, format = "story") {
 
   // The big number.
   y += tall ? 190 : 140;
-  c.fillStyle = "#d2f36b"; c.font = `800 ${fit(c, num(s.contributions.total), W - P * 2, tall ? 210 : 150, 800, MONO)}px ${MONO}`;
+  c.fillStyle = "#6ee7b7"; c.font = `800 ${fit(c, num(s.contributions.total), W - P * 2, tall ? 210 : 150, 800, MONO)}px ${MONO}`;
   c.fillText(num(s.contributions.total), P - 6, y);
-  c.fillStyle = "rgba(238,240,245,.75)"; c.font = `500 ${tall ? 40 : 32}px ${SANS}`;
+  c.fillStyle = "rgba(245,245,245,.75)"; c.font = `500 ${tall ? 40 : 32}px ${SANS}`;
   c.fillText("contributions", P, y += tall ? 64 : 50);
 
   // Four facts.
@@ -63,7 +63,7 @@ export async function drawCard(s, format = "story") {
   facts.forEach(([label, value], i) => {
     const x = P + (i % 2) * (cw + 28), yy = y + Math.floor(i / 2) * (ch + 28);
     c.fillStyle = "rgba(255,255,255,.07)"; round(c, x, yy, cw, ch, 28); c.fill();
-    c.fillStyle = "rgba(238,240,245,.65)"; c.font = `500 ${tall ? 30 : 24}px ${SANS}`; c.fillText(label, x + 30, yy + (tall ? 58 : 46));
+    c.fillStyle = "rgba(245,245,245,.65)"; c.font = `500 ${tall ? 30 : 24}px ${SANS}`; c.fillText(label, x + 30, yy + (tall ? 58 : 46));
     c.fillStyle = "#ffffff"; c.font = `700 ${fit(c, value, cw - 60, tall ? 54 : 42)}px ${SANS}`; c.fillText(value, x + 30, yy + (tall ? 128 : 98));
   });
   y += ch * 2 + 28;
@@ -83,7 +83,7 @@ export async function drawCard(s, format = "story") {
   }
 
   // Where it came from.
-  c.fillStyle = "rgba(238,240,245,.55)"; c.font = `500 ${tall ? 30 : 24}px ${SANS}`;
+  c.fillStyle = "rgba(245,245,245,.55)"; c.font = `500 ${tall ? 30 : 24}px ${SANS}`;
   c.fillText(location.host.replace(/^www\./, ""), P, H - (tall ? 90 : 64));
   c.textAlign = "right"; c.fillText("GH Stats", W - P, H - (tall ? 90 : 64)); c.textAlign = "left";
   return cv;

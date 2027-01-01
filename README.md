@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://ghfstats.vercel.app"><img src="public/og.png" alt="GH Stats: who unfollowed you on GitHub?" width="720"></a>
+  <a href="https://ghfstats.vercel.app"><img src="public/og.png" alt="GH Stats: who follows you back, who unfollowed you, and your Wrapped" width="720"></a>
 </p>
 
 <h1 align="center">GH Stats</h1>
