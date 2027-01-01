@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://ghfstats.vercel.app"><img src="public/og.png" alt="GH Stats: who follows you back, who unfollowed you, and your Wrapped" width="720"></a>
+  <a href="https://myghstats.vercel.app"><img src="public/og.png" alt="GH Stats: who follows you back, who unfollowed you, and your Wrapped" width="720"></a>
 </p>
 
 <h1 align="center">GH Stats</h1>
@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <a href="https://ghfstats.vercel.app"><strong>Open GH Stats</strong></a> ·
-  <a href="https://ghfstats.vercel.app/demo"><strong>Try the demo</strong></a> ·
-  <a href="https://ghfstats.vercel.app/wrapped?demo=1">See a demo Wrapped</a>
+  <a href="https://myghstats.vercel.app"><strong>Open GH Stats</strong></a> ·
+  <a href="https://myghstats.vercel.app/demo"><strong>Try the demo</strong></a> ·
+  <a href="https://myghstats.vercel.app/wrapped?demo=1">See a demo Wrapped</a>
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@ shown: take one now, and another whenever you're curious.
   this site and GitHub.
 - **Delete my data** on the dashboard erases everything and revokes access in one click.
 
-Read the [Privacy Policy](https://ghfstats.vercel.app/privacy) for exactly what's stored and for how long.
+Read the [Privacy Policy](https://myghstats.vercel.app/privacy) for exactly what's stored and for how long.
 
 ## Plays by GitHub's rules
 

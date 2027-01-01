@@ -114,7 +114,7 @@ export function QuickLook() {
         <TextField.Root size="3" className="addr" placeholder="username" aria-label="GitHub username" value={name} onChange={(e) => setName(e.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" enterKeyHint="go">
           <TextField.Slot><Search size={17} aria-hidden="true" /><span className="addr-prefix" aria-hidden="true">github.com/</span></TextField.Slot>
         </TextField.Root>
-        <Btn kind="primary" size="3" type="submit" disabled={Boolean(busy)}>{busy ? <Spinner /> : null}Look up</Btn>
+        <Btn size="3" type="submit" disabled={Boolean(busy)}>{busy ? <Spinner /> : null}Look up</Btn>
       </form>
       <p className="muted small">{full ? "Full lists for any account, with your GitHub sign-in. Nothing about them is saved." : "Counts and a few accounts from each list, straight from GitHub. Sign in for full lists."}</p>
       {busy && <p className="status-line" role="status"><Spinner /> {busy}</p>}

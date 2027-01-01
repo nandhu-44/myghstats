@@ -1,7 +1,7 @@
 # Running your own copy of GH Stats
 
 This guide covers deploying GH Stats yourself, how it's put together, and how to work on the code.
-If you only want to use it, go to [ghfstats.vercel.app](https://ghfstats.vercel.app).
+If you only want to use it, go to [myghstats.vercel.app](https://myghstats.vercel.app).
 
 - [Modes](#modes)
 - [Deploy to Vercel](#deploy-to-vercel)
@@ -38,7 +38,7 @@ The site is an [Astro](https://astro.build) build (React and Radix Themes) in `s
    Any Postgres works. Tables are created on first use.
 4. **Set the [environment variables](#environment-variables)** for Production and Preview, then redeploy.
 5. **Set `SITE_URL`** to your site's address, for links, the sitemap and share cards.
-6. **Replace the legal pages.** `src/pages/privacy.astro` and `src/pages/terms.astro` name the operator of ghfstats.vercel.app.
+6. **Replace the legal pages.** `src/pages/privacy.astro` and `src/pages/terms.astro` name the operator of myghstats.vercel.app.
    Rewrite them for yourself, your hosting providers and your jurisdiction.
 
 ## Environment variables
@@ -49,7 +49,7 @@ The site is an [Astro](https://astro.build) build (React and Radix Themes) in `s
 | `GITHUB_CLIENT_SECRET` | For sign-in | The App's client secret |
 | `AUTH_SECRET` | For sign-in | 32+ random characters (`openssl rand -base64 48`). Changing it signs everyone out. |
 | `DATABASE_URL` | For sign-in | Set by the Neon integration (`POSTGRES_URL` also works) |
-| `SITE_URL` | No | Your site's address, used when building (default: `https://ghfstats.vercel.app`) |
+| `SITE_URL` | No | Your site's address, used when building (default: `https://myghstats.vercel.app`) |
 | `GITHUB_APP_SLUG` | For follow and unfollow | The App's name in `github.com/apps/<slug>`. Powers the Install button. |
 | `GHFS_RATE_LIMITS` | No | `off` turns off the request limits, for example in local testing |
 | `GHFS_SYNC_COOLDOWN_SECONDS` | No | Seconds between manual syncs (default 120) |
