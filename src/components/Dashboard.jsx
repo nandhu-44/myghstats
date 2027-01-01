@@ -1,6 +1,6 @@
 // The signed-in dashboard, and the demo, which is the same page with made-up data.
 import { AlertDialog, Button, Flex, Progress, TextField } from "@radix-ui/themes";
-import { Camera, Check, ChevronRight, Gift, LogOut, Search, Sparkles, UserCheck, UserMinus, UserPlus, Users, UserX, X } from "lucide-react";
+import { ArrowLeftRight, Camera, Check, ChevronRight, Gift, LogOut, Search, UserCheck, UserMinus, UserPlus, Users, UserX, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { call, post, SIGNIN } from "../lib/client.js";
 import { demoInsights, demoMe } from "../lib/demo.js";
@@ -11,7 +11,7 @@ import { Avatar, BAR, Btn, Notice, SiteTheme, Spinner, Stat } from "./basics.jsx
 import { Bars, HistoryChart } from "./charts.jsx";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const STAT_ICONS = { followers: Users, following: UserCheck, mutuals: Sparkles, notFollowingBack: UserMinus, youDontFollowBack: UserPlus, unfollowers: UserX };
+const STAT_ICONS = { followers: Users, following: UserCheck, mutuals: ArrowLeftRight, notFollowingBack: UserMinus, youDontFollowBack: UserPlus, unfollowers: UserX };
 
 export default function Dashboard({ demo = false }) {
   return <SiteTheme><Inner demo={demo} /></SiteTheme>;

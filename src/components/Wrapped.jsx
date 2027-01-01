@@ -1,6 +1,6 @@
 // GitHub Wrapped: a year on GitHub as a story, with a summary below it and pictures to share.
 import { Select, TextField } from "@radix-ui/themes";
-import { ChevronLeft, ChevronRight, Download, Link2, Pause, Play, RotateCcw, Share2, Sparkles } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Download, Link2, Pause, Play, RotateCcw, Share2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { call, getConfig, SIGNIN } from "../lib/client.js";
 import { demoWrapped } from "../lib/demo.js";
@@ -55,7 +55,7 @@ function Inner() {
   if (!demo && !cfg) return <p className="status-line"><Spinner /> One moment</p>;
   if (!ready) return (
     <section className="panel gate wrapped-gate">
-      <Sparkles size={30} aria-hidden="true" />
+      <CalendarDays size={30} aria-hidden="true" />
       <h2>Sign in to open your Wrapped</h2>
       <p className="muted">GitHub only shares contribution details with signed-in apps, so My GH Stats needs your sign-in to read them. Nothing from your Wrapped is saved.</p>
       <div className="cta-row"><Btn kind="primary" size="3" href={SIGNIN}>Continue with GitHub</Btn><Btn size="3" href="/wrapped?demo=1">See a demo Wrapped</Btn></div>

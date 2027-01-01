@@ -34,7 +34,7 @@ export function Stat({ icon: Icon, label, value, sub, tone = "", onClick, active
   const Tag = onClick ? "button" : "div";
   return (
     <Tag className={`stat ${tone}`} onClick={onClick} type={onClick ? "button" : undefined} aria-pressed={onClick ? Boolean(active) : undefined}>
-      <span className="label">{Icon && <Icon aria-hidden="true" />}{label}</span>
+      <span className="label">{Icon && <Icon aria-hidden="true" />}<span>{label}</span></span>
       <span className="value">{value}</span>
       {sub ? <span className="sub">{sub}</span> : <span />}
     </Tag>
