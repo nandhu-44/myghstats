@@ -356,8 +356,12 @@ a.acct:hover { border-color: var(--accent); background: var(--accent-soft); }
 .share-btns .rt-Button { justify-content: flex-start; }
 .said { min-height: 1.5em; color: var(--good); font-size: .9rem; margin-top: 10px; }
 .wrapped-gate .cta-row { justify-content: center; }
+/* Reduced motion: animations run once and end at once. Without the iteration count, looping ones (the spinner, the
+ * skeleton pulse) would loop every .01ms and blur or flicker. The spinner keeps a slow turn so a wait still shows. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .spinner { animation: spin 2s linear infinite !important; }
+  .skel { animation: none !important; }
 }
 
 /* ------------------------------------------------------------------- pages */
