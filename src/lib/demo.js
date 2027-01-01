@@ -34,13 +34,14 @@ export function demoMe(now = Date.now()) {
   events.push({ kind: "followed_you", login: pool[3][0], id: pool[3][1], type: pool[3][2], at: iso(now - 1 * DAY) });
   events.sort((a, b) => (a.at < b.at ? 1 : -1));
   // A snapshot every few days, as someone who checks in now and then would have.
+  // Worked out backwards from today's real counts, so the line ends where the lists do.
+  const mutuals = followers.filter((a) => following.some((b) => b[1] === a[1])).length;
   const daily = [];
-  let f = 141, g = 122;
-  for (let d = 120; d >= 0; d -= 1 + Math.floor(r() * 4)) {
-    f += Math.round(r() * 2.2 - 0.5); g += Math.round(r() * 1.6 - 0.6);
-    daily.push({ day: iso(now - d * DAY).slice(0, 10), followers: f, following: g, mutuals: Math.round(Math.min(f, g) * 0.48) });
+  let f = followers.length, g = following.length, m = mutuals;
+  for (let d = 0; d <= 120; d += 1 + Math.floor(r() * 4)) {
+    daily.unshift({ day: iso(now - d * DAY).slice(0, 10), followers: f, following: g, mutuals: m });
+    f -= Math.round(r() * 1.6 - 0.2); g -= Math.round(r() * 1.2 - 0.4); m -= Math.round(r() * 0.9 - 0.2);
   }
-  daily.push({ day: iso(now).slice(0, 10), followers: followers.length, following: following.length, mutuals: followers.filter((a) => following.some((b) => b[1] === a[1])).length });
   return {
     user: { id: 1, login: "demo-octo", name: "Demo Octo", avatarUrl: null, lastSnapshotAt: iso(now - 5 * 3600e3), needsReauth: false, lastError: null, trackingSince: iso(now - 121 * DAY) },
     followers, following, events, daily, installUrl: null, demo: true,
@@ -64,7 +65,8 @@ export function demoWrapped(year) {
   for (let t = start; t <= end; t += DAY) {
     const d = new Date(t), m = d.getUTCMonth(), wd = d.getUTCDay();
     const busy = (m === 2 || m === 3 || m === 9) ? 1.8 : 1, weekend = wd === 0 || wd === 6 ? 0.55 : 1;
-    const n = r() < 0.27 ? 0 : Math.round(r() * r() * 14 * busy * weekend);
+    const streak = m === 2 && d.getUTCDate() >= 3 && d.getUTCDate() <= 26; // a three-week run in March
+    const n = r() < (streak ? 0 : 0.27) ? 0 : Math.max(streak ? 1 : 0, Math.round(r() * r() * 14 * busy * weekend));
     days.push([iso(t).slice(0, 10), n]); months[m] += n; weekdays[wd] += n;
   }
   const total = days.reduce((s, [, n]) => s + n, 0);

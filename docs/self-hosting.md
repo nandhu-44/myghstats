@@ -1,6 +1,6 @@
-# Running your own copy of ghfstats
+# Running your own copy of GH Stats
 
-This guide covers deploying ghfstats yourself, how it's put together, and how to work on the code.
+This guide covers deploying GH Stats yourself, how it's put together, and how to work on the code.
 If you only want to use it, go to [ghfstats.vercel.app](https://ghfstats.vercel.app).
 
 - [Modes](#modes)
@@ -8,26 +8,23 @@ If you only want to use it, go to [ghfstats.vercel.app](https://ghfstats.vercel.
 - [Environment variables](#environment-variables)
 - [Local development](#local-development)
 - [Architecture](#architecture)
-- [Daily snapshots](#daily-snapshots)
+- [Snapshots](#snapshots)
 - [Limits](#limits)
 - [Following and unfollowing](#following-and-unfollowing)
 
 ## Modes
 
-ghfstats runs in one of three modes, depending on how it's served:
-
 | Mode | When | What you get |
 | --- | --- | --- |
-| Quick look | Sign-in set up, visitor signed out | Counts and a few accounts per list, fetched from GitHub by the browser |
-| Signed in | After "Continue with GitHub" | Full lists, daily snapshots, history, insights, follow and unfollow |
-| Browser only | `public/` served with no sign-in set up | Full lists, snapshots in localStorage, optional personal token |
+| Quick look | Visitor signed out | Counts and a few accounts per list, fetched from GitHub by the browser |
+| Signed in | After "Continue with GitHub" | Full lists, snapshots on request, history, insights, Wrapped, follow and unfollow |
+| Demo | `/demo` and `/wrapped?demo=1` | The dashboard and a Wrapped with made-up accounts, nothing fetched |
 
-The site is static files in `public/` plus serverless functions in `api/`, with no build step. Any static host can serve
-`public/` on its own in browser-only mode.
+The site is an [Astro](https://astro.build) build (React and Radix Themes) in `src/`, plus serverless functions in `api/`.
 
 ## Deploy to Vercel
 
-1. **Fork and import** the repo at [vercel.com/new](https://vercel.com/new) (framework preset "Other", no build command).
+1. **Fork and import** the repo at [vercel.com/new](https://vercel.com/new) (framework preset "Astro"; `vercel.json` sets it too).
    Everything except sign-in works at this point.
 2. **Create a GitHub App** (Settings → Developer settings → GitHub Apps → New GitHub App):
    - Callback URL: `https://<your-site>/api/auth/callback`
@@ -40,11 +37,9 @@ The site is static files in `public/` plus serverless functions in `api/`, with 
 3. **Add a database:** in the Vercel project, Storage → Create Database → Neon. That sets `DATABASE_URL`.
    Any Postgres works. Tables are created on first use.
 4. **Set the [environment variables](#environment-variables)** for Production and Preview, then redeploy.
-5. **Replace the legal pages.** `public/privacy.html` and `public/terms.html` name the operator of ghfstats.vercel.app.
+5. **Set `SITE_URL`** to your site's address, for links, the sitemap and share cards.
+6. **Replace the legal pages.** `src/pages/privacy.astro` and `src/pages/terms.astro` name the operator of ghfstats.vercel.app.
    Rewrite them for yourself, your hosting providers and your jurisdiction.
-
-The daily snapshot job runs at 02:30 UTC through Vercel Queues, with nothing extra to set up. See
-[Daily snapshots](#daily-snapshots).
 
 ## Environment variables
 
@@ -54,10 +49,9 @@ The daily snapshot job runs at 02:30 UTC through Vercel Queues, with nothing ext
 | `GITHUB_CLIENT_SECRET` | For sign-in | The App's client secret |
 | `AUTH_SECRET` | For sign-in | 32+ random characters (`openssl rand -base64 48`). Changing it signs everyone out. |
 | `DATABASE_URL` | For sign-in | Set by the Neon integration (`POSTGRES_URL` also works) |
-| `CRON_SECRET` | For daily snapshots | Any random string |
+| `SITE_URL` | No | Your site's address, used when building (default: `https://ghfstats.vercel.app`) |
 | `GITHUB_APP_SLUG` | For follow and unfollow | The App's name in `github.com/apps/<slug>`. Powers the Install button. |
 | `GHFS_RATE_LIMITS` | No | `off` turns off the request limits, for example in local testing |
-| `GHFS_SNAPSHOT_QUEUE` | No | `on` or `off`: hand daily snapshots to Vercel Queues (default: on when running on Vercel) |
 | `GHFS_SYNC_COOLDOWN_SECONDS` | No | Seconds between manual syncs (default 120) |
 | `GHFS_MEMORY_STORE` | No | `1` keeps data in memory instead of Postgres (development and tests only) |
 | `GHFS_GITHUB_API`, `GHFS_GITHUB_WEB` | No | Point at another GitHub API and web host (used by the tests) |
@@ -66,10 +60,10 @@ The daily snapshot job runs at 02:30 UTC through Vercel Queues, with nothing ext
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run dev        # the site on http://localhost:4321, the functions on :3001
 ```
 
-To try sign-in without a database, set `GHFS_MEMORY_STORE=1` plus the GitHub App variables.
+`npm run dev` starts the functions in `api/` and Astro's dev server, which hands `/api` to them. To try sign-in without a database, set `GHFS_MEMORY_STORE=1` plus the GitHub App variables.
 
 ```bash
 npm test                                           # web app, against a fake GitHub
@@ -82,16 +76,18 @@ on Node 22 and 24 and on Python 3.10 and 3.13.
 ## Architecture
 
 ```
-api/        serverless functions (sign-in, lookups, follow actions, daily cron, snapshot queue consumer)
-lib/        shared server code (GitHub client, storage, sessions, crypto, limits, sign-in routes, snapshot queue)
-public/     the site: pages, scripts, styles, icons, privacy policy and terms
+api/        serverless functions (sign-in, snapshots, lookups, insights, Wrapped, follow actions)
+lib/        shared server code (GitHub client, storage, sessions, crypto, limits, sign-in routes, Wrapped)
+src/        the site: Astro pages, React components, styles, guides, and the build step that adds the
+            content security policy, llms.txt and Markdown copies (src/build/after-build.mjs)
+public/     icons, the share card and the web manifest
 cli/        standalone Python tool
 scripts/    local dev server that mimics Vercel
 tests/      Node tests against a fake GitHub
 ```
 
-Signing in stores the account, its encrypted GitHub token (AES-256-GCM) and a first snapshot. Each daily snapshot is
-compared with the last one to find follows and unfollows, because GitHub keeps no record of unfollows. Data lives in the
+Signing in stores the account and its encrypted GitHub token (AES-256-GCM), and reads no follower lists. Each snapshot,
+taken when the person presses **Take a snapshot**, is compared with the last one to find follows and unfollows, because GitHub keeps no record of unfollows. Data lives in the
 `public` schema:
 
 | Table | Holds |
@@ -100,60 +96,30 @@ compared with the last one to find follows and unfollows, because GitHub keeps n
 | `ghfs_session` | Hashed session ids |
 | `ghfs_edge` | Who follows whom now |
 | `ghfs_event` | Follows and unfollows found |
-| `ghfs_daily` | Follower, following and mutual counts per day |
+| `ghfs_daily` | Follower, following and mutual counts for each day with a snapshot |
 | `ghfs_action` | Follows and unfollows made from the dashboard, for the limits. Survives account deletion; pruned after two days. |
 | `ghfs_deleted` | Numeric ids of accounts that deleted their data or were blocked, with deletion dates and a `blocked` flag |
 | `ghfs_rate` | Request counts for rate limits, under hashed keys (no IP addresses) |
 
-## Daily snapshots
+## Snapshots
 
-There's no server running all the time: Vercel functions only run when a request arrives. Daily snapshots use two Vercel
-features together. A [Cron Job](https://vercel.com/docs/cron-jobs) starts the run once a day, and
-[Vercel Queues](https://vercel.com/docs/queues) spreads the work across many function calls.
+GH Stats only reads someone's follower lists when they press **Take a snapshot** (`POST /api/sync`). There's no
+scheduled job, and signing in doesn't take a snapshot either. The first snapshot is a baseline; each later one records
+the follows and unfollows since the one before. Unfollows between two snapshots are found; someone who follows and
+unfollows between them isn't.
 
-```
-Vercel Cron, 02:30 UTC
-  -> GET /api/cron/snapshot          publishes one signed job per user to the "ghfs-snapshot" topic
-       -> Vercel Queues               delivers each job, in parallel, retrying failures
-            -> POST /api/queues/snapshot    takes that one user's snapshot (private: only the queue can call it)
-```
+### Wrapped
 
-1. **The cron job** (`api/cron/snapshot.mjs`) runs at 02:30 UTC (`crons` in `vercel.json`). Vercel calls it with
-   `Authorization: Bearer $CRON_SECRET`, and it refuses requests without that header.
-2. **It publishes a job for every signed-in user** whose GitHub sign-in still works and who hasn't been snapshotted in
-   the last 20 hours, in batches of 100 (`lib/snapshot-queue.mjs`). Each batch becomes visible 5 seconds after the
-   previous one, so the work ramps up instead of hitting GitHub and the database all at once. The 20-hour rule also means
-   a second cron call on the same day queues nobody twice. Jobs don't use the queue's idempotency keys, because a send
-   with a key is billed as two operations.
-3. **Vercel Queues calls the consumer** (`api/queues/snapshot.mjs`, registered under `experimentalTriggers` in
-   `vercel.json`) once per job, with many running at the same time. Each call refreshes that user's GitHub token if needed,
-   fetches their followers and following, and saves the changes (`lib/snapshot.mjs`).
-4. **Failures are retried** after 1, 4 and 16 minutes, or right after GitHub's rate limit resets, and dropped after the
-   fourth attempt. Errors that retrying can't fix, such as an account that's too large or a token for another account,
-   aren't retried. Jobs expire after 6 hours, and anyone missed goes first in the next day's run.
+`GET /api/wrapped?year=<year>[&login=<username>]` asks GitHub's GraphQL API for a year of contribution data
+(`contributionsCollection`) with the signed-in person's token, and `lib/wrapped.mjs` turns it into the numbers the page
+shows: totals, the calendar, longest streak, busiest day, month and weekday, languages and repositories weighted by
+commits, and a title. Private repositories are never named. For the signed-in person's own Wrapped, follows and
+unfollows found by their snapshots that year are added. Nothing is stored.
 
-**Safety.** The queue trigger makes the consumer function private: Vercel only lets its queue service call it, and it
-can't be reached from the internet. Jobs are also signed with `AUTH_SECRET`, and the consumer ignores anything unsigned,
-altered or more than two days old. Delivery is at least once, so a job is skipped when its user was snapshotted any time
-from an hour before it was queued (by a duplicate delivery, a second cron call or a manual **Sync**). A snapshot that
-runs twice records no extra changes anyway.
+### Functions
 
-**Fallback.** The queue is used when running on Vercel (`VERCEL=1`), or when `GHFS_SNAPSHOT_QUEUE=on`. Elsewhere, with
-`GHFS_SNAPSHOT_QUEUE=off`, or for any jobs the queue refuses, the cron job snapshots users itself, one at a time, for up to
-about 4 minutes, as it did before Queues. Its log line (`cron snapshot`) reports `mode`, `queued`, `done` and `left`.
-
-**Timing.** On Vercel's Hobby plan, cron jobs run at most once a day and may start at any point within the scheduled
-hour, so expect snapshots between 02:30 and about 03:30 UTC. People can also press **Sync** on their dashboard for an
-immediate snapshot.
-
-**Function count.** Vercel's Hobby plan allows at most 12 functions per deployment, and each file in `api/` is one.
-ghfstats uses 10: the four sign-in routes share `api/auth/[action].mjs` (their handlers are in `lib/auth/`). The cron job
-and the queue consumer must stay separate, because a function with a queue trigger is private and Vercel Cron couldn't
-reach it.
-
-**Cost.** Each user is one queue message plus one function call a day: about 3 queue operations (send, delivery,
-acknowledgement), or roughly 90 a month, against the Hobby plan's 1,000,000 free operations. Vercel Queues is in public beta and is billed per
-operation; see [Queues pricing](https://vercel.com/docs/queues/pricing).
+Vercel's Hobby plan allows 12 functions per deployment. GH Stats uses 9: the four sign-in routes share
+`api/auth/[action].mjs` (their handlers are in `lib/auth/`).
 
 ## Limits
 
@@ -165,14 +131,15 @@ So one visitor or script can't run up calls for everyone, the server counts requ
 | Starting or finishing sign-in | 20 per 10 minutes per IP |
 | Lookups of other accounts | 600 an hour per account |
 | Follower insights | 20 an hour per account |
-| Manual sync | 30 an hour per account, plus a two-minute cooldown |
+| Snapshots | 30 an hour per account, plus a two-minute cooldown |
+| Wrapped | 40 an hour per account |
 
 Accounts with more than 10,000 followers or following aren't tracked (`MAX_ACCOUNTS_PER_LIST` in `lib/config.mjs`).
 
 ### Deleted and blocked accounts
 
 **Delete my data** removes the account and everything tied to it, but keeps a row in `ghfs_deleted` with the numeric GitHub
-id. The follow-limit records in `ghfs_action` also survive, until the daily job prunes them after two days. So deleting
+id. The follow-limit records in `ghfs_action` also survive, until they're pruned after two days (on the next follow or unfollow). So deleting
 and signing in again can't reset the follow and unfollow limits. The Privacy Policy and Terms describe this.
 
 To block an account, run this in your database with its numeric GitHub id. It deletes the account's data, ends its

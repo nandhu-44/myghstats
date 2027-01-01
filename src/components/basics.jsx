@@ -12,7 +12,7 @@ export const SiteTheme = ({ children }) => (
 
 const KINDS = {
   default: { variant: "surface", color: "gray", highContrast: true }, primary: { variant: "solid", color: "iris" },
-  quiet: { variant: "ghost", color: "gray" }, danger: { variant: "outline", color: "red" }, lime: { variant: "solid", color: "lime", highContrast: true },
+  quiet: { variant: "ghost", color: "gray" }, danger: { variant: "outline", color: "red" }, lime: { variant: "solid", color: "lime" },
 };
 /** A button, or a link that looks like one when it has an `href`. */
 export function Btn({ kind = "default", icon = false, size = "2", href, children, className, ...props }) {

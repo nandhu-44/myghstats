@@ -198,7 +198,12 @@ function Result({ s, busy, own }) {
 }
 
 function Share({ s }) {
-  const [said, setSaid] = useState(""), [busy, setBusy] = useState("");
+  const [said, setSaid] = useState(""), [busy, setBusy] = useState(""), [preview, setPreview] = useState(null);
+  useEffect(() => {
+    let url = null, gone = false;
+    drawCard(s, "square").then(cardBlob).then((b) => { if (!gone && b) { url = URL.createObjectURL(b); setPreview(url); } });
+    return () => { gone = true; if (url) URL.revokeObjectURL(url); };
+  }, [s]);
   const file = (fmt) => `gh-stats-wrapped-${s.login}-${s.year}-${fmt}.png`;
   const note = (t) => { setSaid(t); setTimeout(() => setSaid(""), 3000); };
   async function download(fmt) {
@@ -230,6 +235,7 @@ function Share({ s }) {
     <aside className="share">
       <h2>Share it</h2>
       <p className="muted small">Pictures are made on your device. Private repositories never appear in them.</p>
+      {preview ? <img className="share-preview" src={preview} alt={`The square picture: ${s.archetype.title}, ${num(s.contributions.total)} contributions in ${s.year}`} /> : <span className="share-preview" aria-hidden="true" />}
       <div className="share-btns">
         <Btn kind="lime" onClick={share} disabled={Boolean(busy)}>{busy === "share" ? <Spinner /> : <Share2 size={16} aria-hidden="true" />}Share</Btn>
         <Btn onClick={() => download("story")} disabled={Boolean(busy)}>{busy === "story" ? <Spinner /> : <Download size={16} aria-hidden="true" />}Story picture</Btn>

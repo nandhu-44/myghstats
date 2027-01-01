@@ -166,16 +166,16 @@ function gain(daily) {
 }
 
 function Recent({ view, events, demo }) {
-  const groups = [["followed_you", "New followers", "good"], ["unfollowed_you", "Unfollowed you", "bad"], ["you_followed", "You followed", ""], ["you_unfollowed", "You unfollowed", ""]]
-    .map(([kind, label, tone]) => [label, tone, view.recent.filter((e) => e.kind === kind)]).filter(([, , l]) => l.length);
+  const groups = [["followed_you", ["new follower", "new followers"], "good"], ["unfollowed_you", ["unfollowed you"], "bad"], ["you_followed", ["you followed"], ""], ["you_unfollowed", ["you unfollowed"], ""]]
+    .map(([kind, [one, many = one], tone]) => [kind, one, many, tone, view.recent.filter((e) => e.kind === kind)]).filter((g) => g[4].length);
   return (
     <section className="panel">
       <div className="panel-head"><h2>Last 7 days</h2></div>
       {groups.length ? (
         <div className="recent">
-          {groups.map(([label, tone, list]) => (
-            <div key={label}>
-              <p className={`recent-label ${tone}`}><b>{num(list.length)}</b> {label.toLowerCase()}</p>
+          {groups.map(([kind, one, many, tone, list]) => (
+            <div key={kind}>
+              <p className={`recent-label ${tone}`}><b>{num(list.length)}</b> {list.length === 1 ? one : many}</p>
               <div className="chips">{list.slice(0, 12).map((e) => demo ? <span key={e.id + e.at} className="chip">{e.login}</span> : <a key={e.id + e.at} className="chip" href={`https://github.com/${e.login}`} target="_blank" rel="noopener noreferrer">{e.login}</a>)}{list.length > 12 && <span className="chip muted">+{list.length - 12}</span>}</div>
             </div>
           ))}
