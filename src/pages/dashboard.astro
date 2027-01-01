@@ -1,0 +1,7 @@
+---
+import Dashboard from "../components/Dashboard.jsx";
+import Base from "../layouts/Base.astro";
+---
+<Base title="Your dashboard" description="Your GitHub followers, who doesn't follow back and who unfollowed you." hidden nav="/dashboard">
+  <div class="page dash"><Dashboard client:load /></div>
+</Base>

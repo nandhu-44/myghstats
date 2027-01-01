@@ -1,0 +1,30 @@
+---
+import { GUIDES, updated as updatedOn } from "../lib/guides.js";
+import { AUTHOR, NAME, REPO } from "../lib/site.js";
+import Base from "./Base.astro";
+
+interface Props { slug: string; description: string }
+const { slug, description } = Astro.props;
+const guide = GUIDES.find((g) => g.slug === slug)!;
+const updated = updatedOn(guide), day = new Date(updated).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const url = new URL(`/guides/${slug}`, Astro.site);
+const article = { "@type": "Article", headline: guide.title, description, image: new URL("/og.png", Astro.site), datePublished: "2027-01-01", dateModified: updated, mainEntityOfPage: url,
+  author: { "@type": "Person", name: AUTHOR.name, url: AUTHOR.url }, publisher: { "@type": "Organization", name: NAME, url: Astro.site, logo: { "@type": "ImageObject", url: new URL("/icon-512.png", Astro.site) } } };
+const trail = { "@type": "BreadcrumbList", itemListElement: [[NAME, Astro.site], ["Guides", new URL("/guides", Astro.site)], [guide.title, url]].map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) };
+const about = { "@context": "https://schema.org", "@graph": [article, trail] };
+---
+<Base markdown title={guide.short || guide.title} description={description} nav="/guides">
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(about)} />
+  <article class="page narrow guide">
+    <p class="crumb"><a href="/guides">Guides</a></p>
+    <h1>{guide.title}</h1>
+    <slot />
+    <aside class="guide-cta">
+      <div><b>Try it on your account</b><p>Free, open source, and it only reads your lists when you ask.</p></div>
+      <a class="cta-link" href="/api/auth/login">Continue with GitHub</a>
+    </aside>
+    <h2>More guides</h2>
+    <ul>{GUIDES.filter((g) => g.slug !== slug).map((g) => <li><a href={`/guides/${g.slug}`}>{g.title}</a></li>)}</ul>
+    <p class="muted small">Last updated {day}. GitHub moves and renames its menus now and then, so yours may look a little different. <a href={`${REPO}/issues`}>Tell us if something here is wrong</a>.</p>
+  </article>
+</Base>

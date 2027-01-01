@@ -1,0 +1,101 @@
+---
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/jetbrains-mono";
+import font from "@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url";
+import "@radix-ui/themes/tokens/base.css";
+import "@radix-ui/themes/tokens/colors/slate.css";
+import "@radix-ui/themes/tokens/colors/iris.css";
+import "@radix-ui/themes/tokens/colors/red.css";
+import "@radix-ui/themes/tokens/colors/amber.css";
+import "@radix-ui/themes/tokens/colors/grass.css";
+import "@radix-ui/themes/tokens/colors/lime.css";
+import "@radix-ui/themes/components.css";
+import "@radix-ui/themes/utilities.css";
+import "../styles/global.css";
+import { Moon, Sun } from "lucide-react";
+import { AUTHOR, NAME, REPO } from "../lib/site.js";
+
+interface Props { title?: string; fullTitle?: string; shareTitle?: string; description: string; hidden?: boolean; markdown?: boolean; nav?: string }
+const { title, fullTitle = title ? `${title} | ${NAME}` : NAME, shareTitle = title, description, hidden, markdown, nav } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const url = new URL(path, Astro.site), image = new URL("/og.png", Astro.site);
+const alt = "GH Stats: followers, unfollowers and a Wrapped for your year on GitHub";
+const links = [["/dashboard", "Dashboard"], ["/wrapped", "Wrapped"], ["/guides", "Guides"]];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{fullTitle}</title>
+    <meta name="description" content={description}>
+    {hidden ? <meta name="robots" content="noindex"> : <><meta name="robots" content="max-image-preview:large, max-snippet:-1"><link rel="canonical" href={url}></>}
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#0b0c10">
+    <meta name="application-name" content={NAME}>
+    <meta name="apple-mobile-web-app-title" content={NAME}>
+    <meta name="author" content={AUTHOR.name}>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content={NAME}>
+    <meta property="og:title" content={shareTitle || NAME}>
+    <meta property="og:description" content={description}>
+    <meta property="og:url" content={url}>
+    <meta property="og:image" content={image}>
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content={alt}>
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content={shareTitle || NAME}>
+    <meta name="twitter:description" content={description}>
+    <meta name="twitter:image" content={image}>
+    <meta name="twitter:image:alt" content={alt}>
+    <link rel="describedby" type="text/markdown" href="/llms.txt">
+    {markdown && <link rel="alternate" type="text/markdown" href={`${path}.md`}>}
+    <link rel="manifest" href="/site.webmanifest">
+    <script is:inline>
+      // Radix takes light or dark from this class, so set it before anything is drawn. Dark unless the visitor picked light.
+      let light = false;
+      try { light = localStorage.getItem("ghstats.theme") === "light"; } catch { /* storage is blocked */ }
+      document.documentElement.classList.toggle("dark", !light);
+    </script>
+  </head>
+  <body class="radix-themes" data-accent-color="iris" data-gray-color="slate" data-panel-background="solid" data-radius="large" data-scaling="100%" data-has-background="false">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+      <div>
+        <a class="logo" href="/"><img src="/icon.svg" alt="" width="30" height="30">GH Stats</a>
+        <nav aria-label="Main">
+          {links.map(([href, label]) => <a href={href} aria-current={nav === href ? "page" : undefined}>{label}</a>)}
+          <a class="gh-link" href={REPO} target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg></a>
+          <button id="theme" type="button" aria-label="Switch between light and dark"><Sun size={18} /><Moon size={18} /></button>
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div>
+        <div class="foot-about">
+          <a class="logo" href="/"><img src="/icon.svg" alt="" width="26" height="26" loading="lazy">GH Stats</a>
+          <p>Your GitHub followers, who doesn't follow back, who unfollowed you, and a Wrapped for every year.</p>
+        </div>
+        <nav aria-label="Footer">
+          <ul><li><a href="/demo">Demo</a></li><li><a href="/wrapped">Wrapped</a></li><li><a href="/guides">Guides</a></li><li><a href="/faq">FAQ</a></li></ul>
+          <ul><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href={REPO}>Source code</a></li><li><a href={`${REPO}/issues`}>Report a problem</a></li></ul>
+        </nav>
+        <div class="foot-end">
+          <p>Made by <a class="name" href={AUTHOR.url} target="_blank" rel="noopener noreferrer">@{AUTHOR.github}</a> · MIT license</p>
+          <p class="foot-legal">Not affiliated with, endorsed by or sponsored by GitHub.</p>
+        </div>
+      </div>
+    </footer>
+    <script>
+      document.getElementById("theme")!.addEventListener("click", () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem("ghstats.theme", dark ? "dark" : "light"); } catch { /* the choice lasts until the next page */ }
+      });
+    </script>
+  </body>
+</html>

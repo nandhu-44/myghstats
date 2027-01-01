@@ -5,3 +5,5 @@ report.json
 node_modules/
 .vercel/
 .env*
+dist/
+.astro/

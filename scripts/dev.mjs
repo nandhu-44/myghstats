@@ -1,14 +1,16 @@
-// Local server that mimics Vercel: static files from public/ and functions from api/.
-//   GHFS_MEMORY_STORE=1 AUTH_SECRET=... GITHUB_CLIENT_ID=... GITHUB_CLIENT_SECRET=... node scripts/dev.mjs
+// Local development that mimics Vercel: the functions in api/ on API_PORT (3001), and Astro's dev server for the
+// pages, which hands /api to them (see astro.config.mjs).
+//   GHFS_MEMORY_STORE=1 AUTH_SECRET=... GITHUB_CLIENT_ID=... GITHUB_CLIENT_SECRET=... npm run dev
 // Without a database URL, GHFS_MEMORY_STORE=1 keeps data in memory until the server stops.
+// The tests use startDevServer alone; it also serves a built site from dist/, after `npm run build`.
 import { createServer } from "node:http";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { dirname, extname, join, normalize, resolve } from "node:path";
+import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 const ROOT = resolve(new URL("..", import.meta.url).pathname);
-const PUBLIC = join(ROOT, "public");
-const REWRITES = { "/": "/index.html", "/dashboard": "/dashboard.html", "/privacy": "/privacy.html", "/terms": "/terms.html" };
+const PUBLIC = join(ROOT, "dist");
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon",
@@ -53,7 +55,7 @@ async function handleApi(req, res, pathname, origin) {
 }
 
 async function handleStatic(res, pathname) {
-  const path = REWRITES[pathname] || pathname;
+  const path = extname(pathname) ? pathname : join(pathname, "index.html");
   const file = normalize(join(PUBLIC, path));
   if (!file.startsWith(PUBLIC)) return notFound(res);
   try {
@@ -82,6 +84,9 @@ export function startDevServer(port = Number(process.env.PORT) || 3000) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const server = await startDevServer();
-  console.log(`ghfstats dev server on http://localhost:${server.address().port}`);
+  const apiPort = Number(process.env.API_PORT) || 3001;
+  await startDevServer(apiPort);
+  console.log(`GH Stats functions on http://localhost:${apiPort}`);
+  const astro = spawn("npx", ["astro", "dev"], { stdio: "inherit", env: { ...process.env, API_PORT: String(apiPort) } });
+  astro.on("exit", (code) => process.exit(code ?? 0));
 }

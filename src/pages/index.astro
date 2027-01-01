@@ -1,0 +1,79 @@
+---
+import { AccountCta, QuickLook } from "../components/Home.jsx";
+import Base from "../layouts/Base.astro";
+import { FAQ } from "../lib/faq.js";
+import { AUTHOR, NAME, REPO } from "../lib/site.js";
+const title = "GH Stats: who unfollowed you on GitHub, and your GitHub Wrapped";
+const about = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: NAME, alternateName: ["GitHub Stats", "ghfstats"], url: Astro.site },
+    { "@type": "WebApplication", name: NAME, url: Astro.site, image: new URL("/og.png", Astro.site), author: { "@type": "Person", name: AUTHOR.name, url: AUTHOR.url }, sameAs: REPO, isAccessibleForFree: true, applicationCategory: "DeveloperApplication", operatingSystem: "Any", browserRequirements: "Requires JavaScript", description: "See who follows you on GitHub, who doesn't follow back and who unfollowed you, and get a Wrapped for any year.", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
+    { "@type": "FAQPage", mainEntity: FAQ.slice(0, 6).map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a.replace(/<[^>]+>/g, "") } })) },
+  ],
+};
+const features = [
+  ["Unfollowers", "Snapshots you take are compared, so you see exactly who left and roughly when."],
+  ["Not following back", "People you follow who don't follow you, and followers you haven't followed back."],
+  ["Mutuals", "Who follows you and whom you follow back, with bots and organizations marked."],
+  ["GitHub Wrapped", "Your year as a story: contributions, streaks, busiest days, languages and top repositories."],
+  ["Follower insights", "Your most-followed followers, likely follow-for-follow accounts and your combined reach."],
+  ["Tidy up safely", "Unfollow or follow back up to 10 at a time, picked by you, inside GitHub's rules."],
+];
+---
+<Base fullTitle={title} shareTitle={title} description="See who unfollowed you on GitHub, who doesn't follow back and your mutuals, and get a GitHub Wrapped for any year. Free and open source.">
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(about)} />
+  <section class="hero">
+    <div class="page">
+      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Followers, unfollowers and your year on GitHub</p>
+      <h1>GitHub never tells you who <em>unfollowed</em> you. GH Stats does.</h1>
+      <p class="hero-lead">See who doesn't follow back, who left since your last snapshot, and a Wrapped for every year you've been on GitHub.</p>
+      <AccountCta client:load />
+      <div class="hero-art" aria-hidden="true">
+        {Array.from({ length: 7 * 22 }, (_, i) => <i class={`lv${[0, 1, 0, 2, 1, 3, 0, 2, 4, 1, 0, 3, 2, 1][(i * 7 + (i >> 3)) % 14]}`} style={`animation-delay:${(i % 22) * 40}ms`} />)}
+      </div>
+    </div>
+  </section>
+
+  <div class="page">
+    <section class="panel look-panel" id="look">
+      <div class="panel-head"><h2>Take a quick look at any account</h2></div>
+      <QuickLook client:visible />
+    </section>
+
+    <section class="features">
+      <h2 class="section-title">Everything GitHub's follower page leaves out</h2>
+      <ul>{features.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ul>
+    </section>
+
+    <section class="how">
+      <h2 class="section-title">How it works</h2>
+      <ol>
+        <li><b>Continue with GitHub.</b> GH Stats signs you in through a GitHub App. It asks for no access to your repositories or email.</li>
+        <li><b>Take a snapshot.</b> It saves your followers and following. Nothing is read until you press the button, and nothing runs in the background.</li>
+        <li><b>Come back and take another.</b> Each snapshot is compared with the last, so you see who followed, who left and how your numbers moved.</li>
+      </ol>
+    </section>
+
+    <section class="wrapped-teaser panel">
+      <div>
+        <p class="eyebrow lime">New</p>
+        <h2>Your GitHub Wrapped</h2>
+        <p>Every year you've been on GitHub, as a story: your total, your longest streak, your biggest day, your languages and a title that sums it all up. Share it as a picture, or look up a friend's.</p>
+        <div class="cta-row"><a class="cta-link" href="/wrapped">Open Wrapped</a><a class="cta-link ghost" href="/wrapped?demo=1">See a demo</a></div>
+      </div>
+      <div class="teaser-card" aria-hidden="true"><span>GITHUB WRAPPED 2026</span><b>The Streak Machine</b><strong>2,418</strong><small>contributions</small></div>
+    </section>
+
+    <section class="rules">
+      <h2 class="section-title">Plays by GitHub's rules</h2>
+      <p>GitHub <a href="https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies">bans automated and bulk following</a>. GH Stats never follows or unfollows anyone on its own: you pick each account and confirm, changes go out one at a time, following is only offered for people who already follow you, and every account has hourly and daily caps.</p>
+    </section>
+
+    <section class="faq-short">
+      <h2 class="section-title">Questions</h2>
+      {FAQ.slice(0, 6).map((f) => <details><summary>{f.q}</summary><p set:html={f.a} /></details>)}
+      <p><a href="/faq">All questions</a></p>
+    </section>
+  </div>
+</Base>

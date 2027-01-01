@@ -1,0 +1,10 @@
+---
+import Base from "../../layouts/Base.astro";
+import { GUIDES } from "../../lib/guides.js";
+---
+<Base title="Guides" description="Short guides on GitHub followers: who unfollowed you, who doesn't follow back, your GitHub Wrapped, and tidying up without breaking GitHub's rules." nav="/guides">
+  <div class="page narrow">
+    <h1>Guides</h1>
+    <ul class="guide-list">{GUIDES.map((g) => <li><a href={`/guides/${g.slug}`}><b>{g.title}</b><span>{g.about}</span></a></li>)}</ul>
+  </div>
+</Base>

@@ -1,16 +1,31 @@
 {
-  "name": "ghfstats",
+  "name": "gh-stats",
   "private": true,
-  "description": "GitHub follower stats: who follows you, who doesn't follow back, and who unfollowed you.",
+  "description": "GH Stats: your GitHub followers, who doesn't follow back, who unfollowed you, and a Wrapped for every year.",
   "license": "MIT",
+  "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
     "test": "node --test tests/*.test.*"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.0.0"
+    "@astrojs/react": "^7.1.11",
+    "@fontsource-variable/jetbrains-mono": "^5.0.0",
+    "@fontsource-variable/space-grotesk": "^5.0.0",
+    "@neondatabase/serverless": "^1.2.2",
+    "@radix-ui/themes": "^3.3.0",
+    "astro": "^7.5.3",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   }
 }

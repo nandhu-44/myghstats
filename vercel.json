@@ -1,27 +1,31 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "outputDirectory": "public",
-  "rewrites": [
-    { "source": "/dashboard", "destination": "/dashboard.html" },
-    { "source": "/privacy", "destination": "/privacy.html" },
-    { "source": "/terms", "destination": "/terms.html" }
+  "framework": "astro",
+  "buildCommand": "astro build",
+  "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/dashboard.html", "destination": "/dashboard", "permanent": true },
+    { "source": "/privacy.html", "destination": "/privacy", "permanent": true },
+    { "source": "/terms.html", "destination": "/terms", "permanent": true },
+    { "source": "/index.html", "destination": "/", "permanent": true }
   ],
-  "crons": [{ "path": "/api/cron/snapshot", "schedule": "30 2 * * *" }],
-  "functions": {
-    "api/cron/snapshot.mjs": { "maxDuration": 300 },
-    "api/queues/snapshot.mjs": {
-      "maxDuration": 300,
-      "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "ghfs-snapshot", "retryAfterSeconds": 300 }]
-    }
-  },
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "DENY" }
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
       ]
+    },
+    {
+      "source": "/(.*)\\.md",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
+    {
+      "source": "/(og\\.png|icon.*\\.png|icon\\.svg|apple-touch-icon\\.png|favicon-32\\.png)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
     }
   ]
 }

@@ -1,0 +1,13 @@
+---
+import Base from "../layouts/Base.astro";
+import { FAQ } from "../lib/faq.js";
+const about = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a.replace(/<[^>]+>/g, "") } })) };
+---
+<Base markdown title="Questions and answers" description="Short answers about GH Stats: unfollowers, snapshots, privacy, GitHub's rules and Wrapped.">
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(about)} />
+  <article class="page narrow">
+    <h1>Questions and answers</h1>
+    {FAQ.map((f) => <section class="qa"><h2>{f.q}</h2><p set:html={f.a} /></section>)}
+    <p class="muted">Something else? <a href="https://github.com/nandhu-44/ghfstats/issues">Ask on GitHub</a>.</p>
+  </article>
+</Base>

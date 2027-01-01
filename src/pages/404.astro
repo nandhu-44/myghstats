@@ -1,0 +1,11 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Page not found" description="This page doesn't exist." hidden>
+  <div class="page narrow notfound">
+    <div class="nf-grid" aria-hidden="true">{Array.from({ length: 21 }, (_, i) => <i class={i === 10 ? "lv4" : `lv${i % 3}`} />)}</div>
+    <h1>404: nothing committed here</h1>
+    <p class="muted">The page you asked for doesn't exist, or it moved.</p>
+    <p><a class="cta-link" href="/">Go home</a> <a class="cta-link ghost" href="/wrapped">Open Wrapped</a></p>
+  </div>
+</Base>

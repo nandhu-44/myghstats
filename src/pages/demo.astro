@@ -1,0 +1,7 @@
+---
+import Dashboard from "../components/Dashboard.jsx";
+import Base from "../layouts/Base.astro";
+---
+<Base title="Demo" shareTitle="GH Stats demo" description="Try GH Stats with a made-up GitHub account: unfollowers, who doesn't follow back, mutuals, insights and history, without signing in.">
+  <div class="page dash"><Dashboard client:load demo /></div>
+</Base>
