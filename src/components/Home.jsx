@@ -1,7 +1,7 @@
 // The live parts of the home page: the sign-in button, which knows if you're signed in, and the quick look.
 import { TextField } from "@radix-ui/themes";
 import { ArrowRight, Gift, LayoutDashboard, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { call, getConfig, SIGNIN } from "../lib/client.js";
 import { num } from "../lib/format.js";
 import { TABS } from "../lib/lists.js";
@@ -79,16 +79,20 @@ export function QuickLook() {
   const [busy, setBusy] = useState(""), [err, setErr] = useState("");
   const [res, setRes] = useState(null);
   const [tab, setTab] = useState("notFollowingBack");
+  const pending = useRef(null);
   useEffect(() => {
-    getConfig().then(setCfg);
     const u = new URLSearchParams(location.search).get("user");
-    if (u && LOGIN.test(u)) { setName(u); }
+    if (u && LOGIN.test(u)) { setName(u); pending.current = u; }
+    getConfig().then(setCfg);
   }, []);
   const full = Boolean(cfg && cfg.signedIn);
+  // A ?user= link looks the account up as soon as we know whether you're signed in.
+  useEffect(() => { if (cfg && pending.current) { const u = pending.current; pending.current = null; look(null, u); } }, [cfg]);
+  const tryName = (u) => { setName(u); look(null, u); };
 
-  async function look(e) {
+  async function look(e, typed = name) {
     e?.preventDefault();
-    const login = name.trim().replace(/^@/, "").replace(/^https?:\/\/github\.com\//i, "").replace(/\/.*$/, "");
+    const login = typed.trim().replace(/^@/, "").replace(/^https?:\/\/github\.com\//i, "").replace(/\/.*$/, "");
     if (!LOGIN.test(login)) { setErr("That isn't a GitHub username."); return; }
     setErr(""); setRes(null); setBusy("Looking them up");
     try {
@@ -147,10 +151,10 @@ export function QuickLook() {
               </div>
             </>
           )}
-          {res.full && res.user.followers > 5000 && <p className="muted small">Lists stop at 5,000 accounts each.</p>}
+          {res.full && (res.user.followers > 5000 || res.user.following > 5000) && <p className="muted small">Lists stop at 5,000 accounts each.</p>}
         </div>
       )}
-      {!res && !busy && <p className="muted small try">Try <button type="button" className="linkish" onClick={() => setName("octocat")}>octocat</button>, or your own username.</p>}
+      {!res && !busy && <p className="muted small try">Try <button type="button" className="linkish" onClick={() => tryName("octocat")}>octocat</button>, or your own username.</p>}
     </SiteTheme>
   );
 }

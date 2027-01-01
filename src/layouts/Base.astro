@@ -60,6 +60,7 @@ const links = [["/dashboard", "Dashboard"], ["/wrapped", "Wrapped"], ["/guides",
       let light = false;
       try { light = localStorage.getItem("ghstats.theme") === "light"; } catch { /* storage is blocked */ }
       document.documentElement.classList.toggle("dark", !light);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#fafafa" : "#0a0a0a");
     </script>
   </head>
   <body class="radix-themes" data-accent-color="jade" data-gray-color="gray" data-panel-background="solid" data-radius="large" data-scaling="100%" data-has-background="false">
@@ -95,6 +96,7 @@ const links = [["/dashboard", "Dashboard"], ["/wrapped", "Wrapped"], ["/guides",
       document.getElementById("theme")!.addEventListener("click", () => {
         const dark = document.documentElement.classList.toggle("dark");
         try { localStorage.setItem("ghstats.theme", dark ? "dark" : "light"); } catch { /* the choice lasts until the next page */ }
+        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0a0a0a" : "#fafafa");
       });
     </script>
   </body>

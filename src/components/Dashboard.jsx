@@ -337,6 +337,9 @@ function Insights({ demo }) {
     if (r.ok) setD(r.body); else setErr(r.body.error || "Couldn't load insights.");
   }
   const link = (login) => (demo ? undefined : `https://github.com/${login}`);
+  const Chip = ({ login, children }) => (demo
+    ? <span className="chip">{login} {children}</span>
+    : <a className="chip" href={link(login)} target="_blank" rel="noopener noreferrer">{login} {children}</a>);
   return (
     <section className="panel">
       <div className="panel-head">
@@ -357,9 +360,9 @@ function Insights({ demo }) {
             <div>
               <h3>Likely follow-for-follow</h3>
               <p className="muted small">Accounts that follow lots of people but have few followers.</p>
-              {d.followForFollow.length ? <div className="chips">{d.followForFollow.map((a) => <a key={a.login} className="chip" href={link(a.login)} target="_blank" rel="noopener noreferrer">{a.login} <span className="muted">{num(a.following)} following</span></a>)}</div> : <p className="muted small">None.</p>}
+              {d.followForFollow.length ? <div className="chips">{d.followForFollow.map((a) => <Chip key={a.login} login={a.login}><span className="muted">{num(a.following)} following</span></Chip>)}</div> : <p className="muted small">None.</p>}
               <h3>New accounts</h3>
-              {d.newAccounts.length ? <div className="chips">{d.newAccounts.map((a) => <a key={a.login} className="chip" href={link(a.login)} target="_blank" rel="noopener noreferrer">{a.login} <span className="muted">joined {date(a.createdAt)}</span></a>)}</div> : <p className="muted small">None from the last 90 days.</p>}
+              {d.newAccounts.length ? <div className="chips">{d.newAccounts.map((a) => <Chip key={a.login} login={a.login}><span className="muted">joined {date(a.createdAt)}</span></Chip>)}</div> : <p className="muted small">None from the last 90 days.</p>}
             </div>
           </div>
         </>

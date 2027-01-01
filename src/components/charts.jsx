@@ -1,5 +1,5 @@
 // Charts drawn as SVG, so they stay sharp, follow the theme and need no library.
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { date, num } from "../lib/format.js";
 
 const SERIES = [["followers", "Followers"], ["following", "Following"], ["mutuals", "Mutuals"]];
@@ -7,9 +7,18 @@ const SERIES = [["followers", "Followers"], ["following", "Following"], ["mutual
 /** Followers, following and mutuals over time, from one row per snapshot day. */
 export function HistoryChart({ rows }) {
   const [hover, setHover] = useState(null);
-  const box = useRef(null);
-  const W = 720, H = 220, L = 48, R = 12, T = 12, B = 28;
+  const wrap = useRef(null), box = useRef(null);
+  const [W, setW] = useState(720);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w > 0) setW(Math.max(280, w)); });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const H = 220, L = 44, R = 10, T = 12, B = 28;
   const geo = useMemo(() => {
+    if (rows.length < 2) return null;
     const vals = rows.flatMap((d) => SERIES.map(([k]) => d[k]));
     let min = Math.min(...vals), max = Math.max(...vals);
     if (min === max) { min = Math.max(0, min - 2); max += 2; }
@@ -18,10 +27,10 @@ export function HistoryChart({ rows }) {
     const x = (d) => L + ((Date.parse(d.day) - t0) / Math.max(1, t1 - t0)) * (W - L - R);
     const y = (v) => T + (1 - (v - min) / (max - min)) * (H - T - B);
     return { min, max, x, y };
-  }, [rows]);
-  if (rows.length < 2) return <p className="muted small chart-empty">The graph fills in once you've taken snapshots on two different days.</p>;
+  }, [rows, W]);
+  if (!geo) return <p className="muted small chart-empty">The graph fills in once you've taken snapshots on two different days.</p>;
   const { min, max, x, y } = geo;
-  const ticks = [min, Math.round((min + max) / 2), max];
+  const ticks = [...new Set([min, Math.round((min + max) / 2), max])];
   const move = (e) => {
     const rect = box.current.getBoundingClientRect(), px = ((e.clientX - rect.left) / rect.width) * W;
     let best = 0;
@@ -29,25 +38,29 @@ export function HistoryChart({ rows }) {
     setHover(best);
   };
   const h = hover != null ? rows[hover] : null;
+  const prev = hover > 0 ? rows[hover - 1] : null;
+  const share = h ? x(h) / W : 0;
+  const shift = share < 0.2 ? "0%" : share > 0.8 ? "-100%" : "-50%";
+  const delta = (k) => { if (!prev) return ""; const d = h[k] - prev[k]; return d ? ` (${d > 0 ? "+" : ""}${num(d)})` : ""; };
+  const short = { day: "numeric", month: "short" };
   return (
-    <div className="chart" onPointerLeave={() => setHover(null)}>
+    <div className="chart" ref={wrap} onPointerLeave={() => setHover(null)}>
       <div className="legend" aria-hidden="true">{SERIES.map(([k, label]) => <span key={k}><i className={`k-${k}`} />{label}</span>)}</div>
       <svg ref={box} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Followers went from ${num(rows[0].followers)} to ${num(rows[rows.length - 1].followers)} between ${date(rows[0].day)} and ${date(rows[rows.length - 1].day)}`} onPointerMove={move} onPointerDown={move}>
         {ticks.map((v) => <g key={v}><line className="gridline" x1={L} x2={W - R} y1={y(v)} y2={y(v)} /><text x={L - 8} y={y(v) + 4} textAnchor="end">{num(v)}</text></g>)}
-        <text x={L} y={H - 6}>{date(rows[0].day, { day: "numeric", month: "short" })}</text>
-        <text x={W - R} y={H - 6} textAnchor="end">{date(rows[rows.length - 1].day, { day: "numeric", month: "short" })}</text>
+        <text x={L} y={H - 6}>{date(rows[0].day, short)}</text>
+        <text x={W - R} y={H - 6} textAnchor="end">{date(rows[rows.length - 1].day, short)}</text>
+        {h && <line className="cursor" x1={x(h)} x2={x(h)} y1={T} y2={H - B} />}
         {SERIES.map(([k]) => (
           <g key={k} className={`s-${k}`}>
             <polyline points={rows.map((d) => `${x(d).toFixed(1)},${y(d[k]).toFixed(1)}`).join(" ")} />
-            <circle cx={x(rows[rows.length - 1])} cy={y(rows[rows.length - 1][k])} r="3.5" />
+            {h ? <circle className="hover-dot" cx={x(h)} cy={y(h[k])} r="4.5" /> : <circle cx={x(rows[rows.length - 1])} cy={y(rows[rows.length - 1][k])} r="3.5" />}
           </g>
         ))}
-        {h && <line className="cursor" x1={x(h)} x2={x(h)} y1={T} y2={H - B} />}
-        {h && SERIES.map(([k]) => <circle key={k} className={`s-${k} hover-dot`} cx={x(h)} cy={y(h[k])} r="4.5" />)}
       </svg>
       {h && (
-        <div className="tip" style={{ left: `${(x(h) / W) * 100}%` }} role="status">
-          <b>{date(h.day)}</b><br />{SERIES.map(([k, label]) => <span key={k}>{label} {num(h[k])}<br /></span>)}
+        <div className="tip" style={{ left: `${share * 100}%`, transform: `translateX(${shift})` }} role="status">
+          <b>{date(h.day)}</b><br />{SERIES.map(([k, label]) => <span key={k}>{label} {num(h[k])}{delta(k)}<br /></span>)}
         </div>
       )}
     </div>

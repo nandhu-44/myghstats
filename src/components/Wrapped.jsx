@@ -179,7 +179,7 @@ function Result({ s, busy, own }) {
     <div className={`wrap-result${busy ? " dim" : ""}`}>
       <div className="wrap-stage">
         <Story slides={slides} />
-        <Share s={s} />
+        <Share s={s} own={own} />
       </div>
       <section className="panel">
         <div className="panel-head"><h2>{s.year} at a glance</h2><span className="muted small">@{s.login}</span></div>
@@ -197,7 +197,7 @@ function Result({ s, busy, own }) {
   );
 }
 
-function Share({ s }) {
+function Share({ s, own }) {
   const [said, setSaid] = useState(""), [busy, setBusy] = useState(""), [preview, setPreview] = useState(null);
   useEffect(() => {
     let url = null, gone = false;
@@ -215,8 +215,8 @@ function Share({ s }) {
   }
   async function share() {
     setBusy("share");
-    const text = `My ${s.year} on GitHub: ${num(s.contributions.total)} contributions. ${s.archetype.title}.`;
-    const url = `${location.origin}/wrapped`;
+    const text = `${own ? "My" : `@${s.login}'s`} ${s.year} on GitHub: ${num(s.contributions.total)} contributions. ${s.archetype.title}.`;
+    const url = link();
     try {
       const blob = await cardBlob(await drawCard(s, "story"));
       const f = new File([blob], file("story"), { type: "image/png" });
@@ -226,10 +226,13 @@ function Share({ s }) {
     } catch { /* cancelled */ }
     setBusy("");
   }
-  async function copy() {
+  function link() {
     const u = new URL(`${location.origin}/wrapped`); u.searchParams.set("year", String(s.year));
     if (!s.demo) u.searchParams.set("user", s.login); else u.searchParams.set("demo", "1");
-    try { await navigator.clipboard.writeText(u.toString()); note("Link copied"); } catch { note("Couldn't copy"); }
+    return u.toString();
+  }
+  async function copy() {
+    try { await navigator.clipboard.writeText(link()); note("Link copied"); } catch { note("Couldn't copy"); }
   }
   return (
     <aside className="share">

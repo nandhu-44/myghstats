@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GitHub follower stats.
+"""GH Stats from the command line: GitHub follower stats.
 
 Shows, for any GitHub username:
   - followers and following (with account type: User / Organization / Bot)
@@ -49,7 +49,7 @@ def _request(url: str, token: str | None) -> tuple[object, dict]:
     req = urllib.request.Request(url)
     req.add_header("Accept", "application/vnd.github+json")
     req.add_header("X-GitHub-Api-Version", "2022-11-28")
-    req.add_header("User-Agent", "ghfstats")
+    req.add_header("User-Agent", "gh-stats")
     if token:
         req.add_header("Authorization", f"Bearer {token}")
     for attempt in range(4):
@@ -297,29 +297,33 @@ def write_html(path: Path, username: str, snap: dict, r: dict, events: list[dict
     doc = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Follower stats: {esc(username)}</title>
+<title>GH Stats: {esc(username)}</title>
 <style>
-:root{{--bg:#fff;--fg:#1f2328;--muted:#656d76;--card:#f6f8fa;--line:#d0d7de;--accent:#0969da}}
-@media (prefers-color-scheme:dark){{:root{{--bg:#0d1117;--fg:#e6edf3;--muted:#8d96a0;--card:#161b22;--line:#30363d;--accent:#4493f8}}}}
-*{{box-sizing:border-box}}body{{margin:0;padding:24px 16px;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}}
-main{{max-width:1100px;margin:0 auto}}h1{{margin:0 0 4px;font-size:24px}}.sub{{color:var(--muted);margin:0 0 20px}}
-.stats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}}
-.stat{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}}
-.stat b{{display:block;font-size:26px}}.stat span{{color:var(--muted);font-size:13px}}
+:root{{color-scheme:light dark;--bg:#fafafa;--raised:#fff;--surface:#f0f0f0;--fg:#171717;--muted:#636363;--line:#e5e5e5;--brand:#047857;--warn:#8f4a00;--violet:#7c3aed}}
+@media (prefers-color-scheme:dark){{:root{{--bg:#0a0a0a;--raised:#141414;--surface:#1f1f1f;--fg:#f5f5f5;--muted:#a3a3a3;--line:#282828;--brand:#10b981;--warn:#ffb84d;--violet:#a78bfa}}}}
+*{{box-sizing:border-box}}body{{margin:0;padding:28px 16px;background:var(--bg);color:var(--fg);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}}
+main{{max-width:1100px;margin:0 auto}}.brand{{font:700 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);margin:0 0 10px}}
+h1{{margin:0 0 4px;font-size:26px;letter-spacing:-.02em}}.sub{{color:var(--muted);margin:0 0 20px}}
+.stats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:22px}}
+.stat{{background:var(--raised);padding:14px 16px}}
+.stat b{{display:block;font:700 26px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}}.stat span{{color:var(--muted);font-size:13px}}
 .tabs{{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}}
-.tabs button{{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}}
-.tabs button.on{{border-color:var(--accent);color:var(--accent)}}
-input{{width:100%;padding:8px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}}
+.tabs button{{background:var(--raised);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}}
+.tabs button:hover{{background:var(--surface)}}.tabs button.on{{background:var(--fg);border-color:var(--fg);color:var(--bg)}}
+input{{width:100%;padding:9px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:var(--raised);color:var(--fg);font:inherit}}
+input:focus{{outline:2px solid var(--brand);outline-offset:1px}}
 section{{display:none}}section.on{{display:block}}
 .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}}
-.acct{{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);text-decoration:none;min-width:0}}
+.acct{{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--raised);color:var(--fg);text-decoration:none;min-width:0}}
+.acct:hover{{border-color:var(--brand)}}.acct:hover .login{{text-decoration:underline}}
 .acct img{{width:32px;height:32px;border-radius:50%;flex:none}}.login{{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-.type{{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}}
-.t-organization{{color:#bf8700;border-color:#bf8700}}.t-bot{{color:#8250df;border-color:#8250df}}
-h2{{margin:28px 0 8px;font-size:18px}}table{{width:100%;border-collapse:collapse;font-size:14px}}
-td{{padding:6px 8px;border-bottom:1px solid var(--line)}}a{{color:var(--accent)}}.empty{{color:var(--muted)}}
+.type{{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}}.t-user{{display:none}}
+.t-organization{{color:var(--warn);border-color:var(--warn)}}.t-bot{{color:var(--violet);border-color:var(--violet)}}
+h2{{margin:30px 0 8px;font-size:18px}}table{{width:100%;border-collapse:collapse;font-size:14px;background:var(--raised);border:1px solid var(--line);border-radius:10px}}
+td{{padding:7px 10px;border-bottom:1px solid var(--line)}}a{{color:var(--fg);text-underline-offset:3px}}a:hover{{color:var(--brand)}}.empty{{color:var(--muted)}}
 .table-wrap{{overflow-x:auto}}
 </style></head><body><main>
+<p class="brand">GH Stats</p>
 <h1>Follower stats: <a href="https://github.com/{esc(username)}">{esc(username)}</a></h1>
 <p class="sub">Snapshot {esc(snap['taken_at'])}{' · compared with ' + esc(r['previous_snapshot']) if r['previous_snapshot'] else ' · first run, no comparison yet'}</p>
 <div class="stats">{''.join(f'<div class="stat"><b>{v}</b><span>{esc(k)}</span></div>' for k, v in stats)}</div>
